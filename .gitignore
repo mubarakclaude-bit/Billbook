@@ -53,3 +53,4 @@ next-env.d.ts
 .DS_Store
 .open-next
 .wrangler
+docs/sales/
