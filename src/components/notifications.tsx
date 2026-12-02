@@ -148,3 +148,54 @@ export function Notifications({ publicKey, off: savedOff }: { publicKey: string;
     </section>
   );
 }
+
+/** The on/off switch alone, for the Notifications section in More. */
+export function PushToggle({ publicKey }: { publicKey: string }) {
+  const [state, setState] = useState<State>("checking");
+  const [error, setError] = useState("");
+  const [busy, start] = useTransition();
+  useEffect(() => {
+    pushState().then(setState, () => setState("unsupported"));
+  }, []);
+  if (!publicKey || state === "checking") return null;
+  const on = state === "on";
+  function flip() {
+    setError("");
+    start(async () => {
+      try {
+        if (on) {
+          const registration = await navigator.serviceWorker.getRegistration();
+          const sub = await registration?.pushManager.getSubscription();
+          if (sub) {
+            await removePushAction(sub.endpoint);
+            await sub.unsubscribe();
+          }
+          return setState("off");
+        }
+        const result = await enablePush(publicKey);
+        if (result === "blocked" || result === "off") return setState(result);
+        if (result.error) return setError(result.error);
+        setState("on");
+      } catch {
+        setError("Could not change it. Check your internet and try again.");
+      }
+    });
+  }
+  const hint =
+    state === "blocked" ? "Blocked. Allow notifications for this site in the phone's settings."
+    : state === "iphone-install" ? "On iPhone: Share → Add to Home Screen, then open Bill Book from there."
+    : state === "unsupported" ? "This browser cannot show notifications."
+    : on ? "On for this phone" : "Off for this phone";
+  return (
+    <div className="card space-y-1">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <div className="font-semibold">Notifications on this phone</div>
+          <div className="text-sm text-muted">{hint}</div>
+        </div>
+        {(state === "on" || state === "off") && <Switch on={on} label="Notifications on this phone" busy={busy} onClick={flip} />}
+      </div>
+      {error && <p className="text-sm font-medium text-brand-dark" role="alert">{error}</p>}
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import { logoutAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { runAlerts } from "@/lib/alerts";
+import { PushToggle } from "@/components/notifications";
 
 const links = [
   ["/customers", "Customers", "Everyone you have given an estimate to"],
@@ -34,10 +35,11 @@ export default async function MorePage() {
       </div>
       <section className="space-y-2">
         <h2 className="h2">Notifications</h2>
+        <PushToggle publicKey={(getCloudflareContext().env as { VAPID_PUBLIC_KEY?: string }).VAPID_PUBLIC_KEY ?? ""} />
         <Link href="/notifications" className="card flex items-center justify-between gap-3">
           <div>
-            <div className="font-semibold">Notifications</div>
-            <div className="text-sm text-muted">{messages.length > 0 ? `${messages.length} thing${messages.length === 1 ? "" : "s"} need attention` : "Nothing needs you right now"} · phone alerts and what to be told</div>
+            <div className="font-semibold">What needs attention</div>
+            <div className="text-sm text-muted">{messages.length > 0 ? `${messages.length} thing${messages.length === 1 ? "" : "s"} need attention` : "Nothing needs you right now"} · choose what to be told</div>
           </div>
           <span className="flex items-center gap-2">
             {messages.length > 0 && <span className="min-w-7 rounded-full bg-brand px-2 py-0.5 text-center text-sm font-bold text-white">{messages.length}</span>}
