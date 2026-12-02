@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
-import { deleteCalculationAction, saveCalcRulesAction, saveCalculationAction } from "@/lib/actions";
+import { deleteCalculationAction, duplicateCalculationAction, saveCalcRulesAction, saveCalculationAction } from "@/lib/actions";
 import { DEFAULT_RULES, kindOf, linesFor, type Rounding, type Rules, type WindowRow } from "@/lib/curtain-calc";
 import type { Customer, Item } from "@/lib/estimates";
 import { fmt, fmtQty } from "@/lib/money";
@@ -63,7 +63,7 @@ export function startRules(stored: Stored | null): Rules {
   return rules;
 }
 
-/** The rules this device's calculator works with, so Window Studio prices exactly as the calculator does. */
+/** The rules this device's calculator works with, shared by every device. */
 export function deviceRules(): Rules {
   return startRules(load());
 }
@@ -143,7 +143,7 @@ export default function Calculator({
 
   const change = (key: number, patch: Partial<Row>) => setRows((all) => all.map((row) => (row.key === key ? { ...row, ...patch } : row)));
   const rule = <K extends keyof Rules>(name: K, value: Rules[K]) => setRules((r) => ({ ...r, [name]: value }));
-  // The line-building lives in curtain-calc.ts, shared with Window Studio
+  // The line-building lives in curtain-calc.ts, kept apart from the screen
   const { worked, lines, total, panels } = linesFor(rows, items, rules);
 
   function makeEstimate() {
@@ -254,7 +254,7 @@ export default function Calculator({
             </div>
             {result && item && (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-soft px-3 py-2 text-sm">
-                {/* This window's price, worked out by the same code as the total (as Window Studio shows each room) */}
+                {/* This window's price, worked out by the same code as the total */}
                 <strong className="order-last ml-auto text-base tabular-nums">{fmt(linesFor([row], items, rules).total, currency)}</strong>
                 <span><strong className="tabular-nums">{fmtQty(result.qty)}</strong> {item.unit}</span>
                 {Boolean(item.needs_cloth) && (
@@ -314,7 +314,10 @@ export default function Calculator({
           <div className="flex items-center justify-between gap-3 px-1">
             <span className="flex gap-4">
               <Link href="/calculator" className="link text-sm text-muted">Start a new calculation</Link>
-              <Link href={`/studio?calc=${saved.id}`} className="link text-sm text-muted">Open in Window Studio</Link>
+              <form action={duplicateCalculationAction}>
+                <input type="hidden" name="id" value={saved.id} />
+                <button className="link text-sm text-muted" disabled={unsaved} title={unsaved ? "Save your changes first" : undefined}>Duplicate</button>
+              </form>
             </span>
             <form action={deleteCalculationAction}>
               <input type="hidden" name="id" value={saved.id} />

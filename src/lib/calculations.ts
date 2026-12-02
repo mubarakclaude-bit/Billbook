@@ -1,4 +1,4 @@
-// Saved calculations, read the same way by the calculator and by Window Studio.
+// Saved calculations, as the calculator reads them.
 import type { SavedCalc } from "@/components/calculator";
 import type { WindowRow } from "@/lib/curtain-calc";
 import { first } from "@/lib/db";

@@ -807,6 +807,21 @@ export async function saveCalcRulesAction(rules: unknown): Promise<void> {
   if (clean) await run("UPDATE settings SET calc_rules = ? WHERE id = 1", JSON.stringify(clean));
 }
 
+/** Makes a copy of a saved calculation, e.g. for a second option or a similar house, and opens the copy. */
+export async function duplicateCalculationAction(form: FormData) {
+  const user = await requireAnyUser();
+  const mine = user.role === "owner" ? "" : ` AND user_id = ${Number(user.id)}`;
+  const result = await run(
+    `INSERT INTO calculations (name, place, phone, note, rows, total, kinds, windows, user_id, saved_by)
+     SELECT substr(name || ' (copy)', 1, 100), place, phone, note, rows, total, kinds, windows, ?, ? FROM calculations WHERE id = ?${mine}`,
+    user.id,
+    user.role === "owner" ? "" : user.name,
+    id(form),
+  );
+  revalidatePath("/calculator");
+  redirect(result.meta.changes ? `/calculator?calc=${result.meta.last_row_id}` : "/calculator/saved");
+}
+
 export async function deleteCalculationAction(form: FormData) {
   const user = await requireAnyUser();
   if (user.role === "owner") await run("DELETE FROM calculations WHERE id = ?", id(form));

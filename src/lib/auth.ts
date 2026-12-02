@@ -194,7 +194,7 @@ export async function getUser(): Promise<SessionUser | null> {
   return (await loadRequest()).user;
 }
 
-/** Anyone logged in: the owner, or a calculator user. Only the calculator, Window Studio and their saving use this. */
+/** Anyone logged in: the owner, or a calculator user. Only the calculator and its saving use this. */
 export async function requireAnyUser(): Promise<SessionUser> {
   const user = await getUser();
   if (!user) redirect(loginPin() || (await hasUser()) ? "/login" : "/setup");

@@ -10,8 +10,7 @@ const links = [
   ["/items", "Products", "Curtain types, cloths and their prices"],
   ["/expenses/new", "Add expense", "Rent, wages, transport and other costs"],
   ["/calculator", "Curtain calculator", "Beta: window sizes to feet, sq.ft and cloth"],
-  ["/studio", "Window Studio", "Beta: the calculator in 3D, slide to size each window"],
-  ["/settings/calculator-users", "Calculator users", "Let someone use only the calculator and Window Studio"],
+  ["/settings/calculator-users", "Calculator users", "Let someone use only the curtain calculator"],
   ["/settings", "Settings", "Shop details, numbering, login"],
 ] as const;
 

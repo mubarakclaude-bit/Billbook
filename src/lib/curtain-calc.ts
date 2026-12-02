@@ -119,7 +119,7 @@ export function calcWindow(input: WindowInput, rules: Rules): WindowResult | nul
   return { qty: Math.round(qty * count * 100) / 100, panels, clothMetres: (panels * panelLengthCm) / 100 };
 }
 
-/** One window as the calculator and Window Studio hold it: sizes and choices as typed, so nothing is lost. */
+/** One window as the calculator holds it: sizes and choices as typed, so nothing is lost. */
 export type WindowRow = { key: number; room: string; width: string; height: string; unit: "in" | "cm"; count: string; itemId: string; clothId: string; panels: string };
 
 type Priced = { id: number; unit: string; rate: number; needs_cloth: number };
@@ -127,7 +127,7 @@ type Priced = { id: number; unit: string; rate: number; needs_cloth: number };
 /**
  * The calculator's way of turning windows into estimate lines: one line per product and one per cloth,
  * each listing the rooms it covers. Moved here unchanged from the calculator on 2026-11-11 so the
- * calculator and Window Studio run the very same code and can never disagree.
+ * calculator and the estimate run the very same code and can never disagree.
  */
 export function linesFor<T extends Priced>(rows: WindowRow[], items: T[], rules: Rules) {
   const byId = (id: string) => items.find((item) => String(item.id) === id);

@@ -14,14 +14,13 @@ const tabs = [
   { href: "/estimates", label: "Estimates", icon: icons.estimate, also: [] },
   { href: "/stock", label: "Stock", icon: icons.products, also: ["/purchases"] },
   { href: "/reports", label: "Money", icon: icons.money, also: ["/bills", "/expenses"] },
-  { href: "/more", label: "More", icon: icons.more, also: ["/customers", "/items", "/calculator", "/studio", "/settings", "/insights"] },
+  { href: "/more", label: "More", icon: icons.more, also: ["/customers", "/items", "/calculator", "/settings", "/insights"] },
 ];
 const manage = [
   { href: "/insights", label: "Insights", icon: icons.bulb },
   { href: "/customers", label: "Customers", icon: icons.people },
   { href: "/items", label: "Products", icon: icons.products },
   { href: "/calculator", label: "Calculator", icon: icons.ruler },
-  { href: "/studio", label: "Window Studio", icon: icons.ruler },
   { href: "/settings", label: "Settings", icon: icons.settings },
 ];
 
@@ -59,16 +58,15 @@ function useNavigating(here: string): boolean {
 // A calculator user sees only these
 const calcTabs = [
   { href: "/calculator", label: "Calculator", icon: icons.ruler },
-  { href: "/studio", label: "Window Studio", icon: icons.ruler },
   { href: "/calculator/saved", label: "Saved", icon: icons.estimate },
 ];
 
-/** The frame for a calculator user: the calculator, Window Studio, what they saved, and log out. Nothing of the shop. */
-function LimitedNav({ name, path, studio }: { name: string; path: string; studio: boolean }) {
+/** The frame for a calculator user: the calculator, what they saved, and log out. Nothing of the shop. */
+function LimitedNav({ name, path }: { name: string; path: string }) {
   const on = (href: string) => (href === "/calculator" ? path === "/calculator" : path.startsWith(href));
   return (
     <>
-      <header className={`sticky top-0 z-20 h-16 ${studio ? "hidden" : "flex"} items-center justify-between bg-canvas/90 px-5 backdrop-blur md:hidden print:hidden`}>
+      <header className={`sticky top-0 z-20 h-16 flex items-center justify-between bg-canvas/90 px-5 backdrop-blur md:hidden print:hidden`}>
         <Link href="/calculator" aria-label="Bill Book calculator">
           <Image src="/logo.png" alt="Bill Book" width={1120} height={252} priority className="h-6 w-auto" />
         </Link>
@@ -76,7 +74,7 @@ function LimitedNav({ name, path, studio }: { name: string; path: string; studio
           <button className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-muted">{name} · Log out</button>
         </form>
       </header>
-      <nav className={`fixed inset-x-4 bottom-3 z-20 mb-[env(safe-area-inset-bottom)] grid-cols-3 ${studio ? "hidden" : "grid"} gap-1 rounded-full bg-ink p-1.5 shadow-[0_10px_30px_rgba(27,24,23,0.3)] md:hidden print:hidden`}>
+      <nav className={`fixed inset-x-4 bottom-3 z-20 mb-[env(safe-area-inset-bottom)] grid-cols-3 grid gap-1 rounded-full bg-ink p-1.5 shadow-[0_10px_30px_rgba(27,24,23,0.3)] md:hidden print:hidden`}>
         {calcTabs.map((tab) => (
           <Link key={tab.href} href={tab.href} className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${on(tab.href) ? "bg-brand text-white" : "text-white/60"}`}>
             <Icon d={tab.icon} />
@@ -111,15 +109,13 @@ export function Nav({ tips = false, limited }: { tips?: boolean; /** A calculato
     href === "/" ? path === "/" : [href, ...also].some((h) => path.startsWith(h));
   // While writing an estimate the tab bar steps aside so the total and Save sit at the thumb
   const editing = /^\/estimates\/(new|\d+\/(edit|bill))/.test(path);
-  // Window Studio fills the phone's screen and has its own close button
-  const studio = path.startsWith("/studio");
   // Cancel goes back to the estimate being worked on, or to the list for a new one
   const cancelTo = /^\/estimates\/(\d+)\//.exec(path)?.[1];
   if (limited !== undefined) {
     return (
       <>
         {navigating && <div className="nav-progress print:hidden" role="progressbar" aria-label="Loading" />}
-        <LimitedNav name={limited} path={path} studio={studio} />
+        <LimitedNav name={limited} path={path} />
       </>
     );
   }
@@ -130,7 +126,7 @@ export function Nav({ tips = false, limited }: { tips?: boolean; /** A calculato
     <>
       {navigating && <div className="nav-progress print:hidden" role="progressbar" aria-label="Loading" />}
       {/* Phone: logo and the main action on top, four tabs at the thumb */}
-      <header className={`sticky top-0 z-20 h-16 ${studio ? "hidden" : "flex"} items-center justify-between bg-canvas/90 px-5 backdrop-blur md:hidden print:hidden`}>
+      <header className={`sticky top-0 z-20 h-16 flex items-center justify-between bg-canvas/90 px-5 backdrop-blur md:hidden print:hidden`}>
         <Link href="/" aria-label="Bill Book home">
           <Image src="/logo.png" alt="Bill Book" width={1120} height={252} priority className="h-6 w-auto" />
         </Link>
@@ -147,7 +143,7 @@ export function Nav({ tips = false, limited }: { tips?: boolean; /** A calculato
           </div>
         )}
       </header>
-      <nav className={`fixed inset-x-4 bottom-3 z-20 mb-[env(safe-area-inset-bottom)] grid-cols-5 ${editing || studio ? "hidden" : "grid"} gap-1 rounded-full bg-ink p-1.5 shadow-[0_10px_30px_rgba(27,24,23,0.3)] md:hidden print:hidden`}>
+      <nav className={`fixed inset-x-4 bottom-3 z-20 mb-[env(safe-area-inset-bottom)] grid-cols-5 ${editing ? "hidden" : "grid"} gap-1 rounded-full bg-ink p-1.5 shadow-[0_10px_30px_rgba(27,24,23,0.3)] md:hidden print:hidden`}>
         {tabs.map((tab) => {
           const active = on(tab.href, tab.also);
           return (

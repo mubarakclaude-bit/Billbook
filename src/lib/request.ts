@@ -5,7 +5,7 @@ import type { Settings } from "./settings";
 
 export const SESSION_COOKIE = "billbook_session";
 
-/** Who is logged in. "owner" runs the shop; "calc" may use only the curtain calculator and Window Studio. */
+/** Who is logged in. "owner" runs the shop; "calc" may use only the curtain calculator. */
 export type SessionUser = { id: number; email: string; role: "owner" | "calc"; name: string; link_code: string | null };
 
 export async function sha256(text: string): Promise<string> {

@@ -8,7 +8,7 @@ import { first } from "@/lib/db";
 // Reads the database on every visit, so it must never be built ahead of time
 export const dynamic = "force-dynamic";
 
-/** A calculator user's own sign-in page. The owner sends this link; it opens only the calculator and Window Studio. */
+/** A calculator user's own sign-in page. The owner sends this link; it opens only the calculator. */
 export default async function CalculatorSignIn({ params }: { params: Promise<{ code: string }> }) {
   if (await getUser()) redirect("/calculator");
   const { code } = await params;

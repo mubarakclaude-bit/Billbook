@@ -8,7 +8,7 @@ import { all } from "@/lib/db";
 
 type CalcUser = { id: number; name: string; email: string; link_code: string; saved: number; last_saved: string | null };
 
-/** The owner lets people use only the curtain calculator and Window Studio, each with their own link. */
+/** The owner lets people use only the curtain calculator, each with their own link. */
 export default async function CalculatorUsersPage() {
   await requireUser();
   const host = (await headers()).get("host") ?? "";
@@ -26,7 +26,7 @@ export default async function CalculatorUsersPage() {
         <BackLink href="/more">More</BackLink>
         <h1 className="h1 mt-1">Calculator users</h1>
         <p className="mt-1 text-muted">
-          People who can use only the curtain calculator and Window Studio. They cannot see bills, money, customers or anything else. What they save shows in your Saved calculations with their name.
+          People who can use only the curtain calculator. They cannot see bills, money, customers or anything else. What they save shows in your Saved calculations with their name.
         </p>
       </header>
 
