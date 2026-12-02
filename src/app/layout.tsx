@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { Intro } from "@/components/intro";
 
 // Apple devices show their own system font; Inter is the close match loaded everywhere else
 const font = Inter({ subsets: ["latin"], variable: "--font-app" });
@@ -27,8 +28,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={font.variable}>
-      <body className="min-h-screen font-sans antialiased">{children}</body>
+    <html lang="en" className={font.variable} suppressHydrationWarning>
+      <body className="min-h-screen font-sans antialiased">
+        <Intro />
+        {children}
+      </body>
     </html>
   );
 }

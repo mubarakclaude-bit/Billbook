@@ -175,3 +175,19 @@ body {
     break-inside: avoid;
   }
 }
+
+/* ---------- Opening: curtains slide apart (src/components/intro.tsx) ---------- */
+.intro { position: fixed; inset: 0; z-index: 100; pointer-events: auto; animation: intro-gone 0s linear 1.15s forwards; }
+.intro-panel { position: absolute; top: 0; bottom: 0; width: 50.5%; background: linear-gradient(90deg, #0176d3, #0b5cab 50%, #0176d3); background-size: 28px 100%; }
+.intro-left { left: 0; animation: intro-left 0.6s cubic-bezier(0.7, 0, 0.3, 1) 0.5s forwards; }
+.intro-right { right: 0; animation: intro-right 0.6s cubic-bezier(0.7, 0, 0.3, 1) 0.5s forwards; }
+.intro-mark { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #fff; font-weight: 800; font-size: 26px; letter-spacing: -0.01em; animation: intro-mark 0.9s ease forwards; }
+.intro-mark svg { animation: intro-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes intro-left { to { transform: translateX(-100%); } }
+@keyframes intro-right { to { transform: translateX(100%); } }
+@keyframes intro-pop { from { transform: scale(0.7); opacity: 0; } }
+@keyframes intro-mark { 0%, 55% { opacity: 1; } 100% { opacity: 0; transform: scale(1.06); } }
+@keyframes intro-gone { to { visibility: hidden; pointer-events: none; } }
+.no-intro .intro { display: none; }
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
+@media print { .intro { display: none; } }
