@@ -2,6 +2,10 @@
 // Kept apart from src/lib/alerts.ts so the phone's screen can show them without loading the server's checks.
 
 export const NOTIFY_KINDS = [
+  ["payment", "Money received", "Straight away, when a bill is raised, with the balance left"],
+  ["estimate", "New estimate", "Straight away, when an estimate is made"],
+  ["agreed", "Estimate agreed or cancelled", "Straight away, when an estimate changes stage"],
+  ["expense", "Money spent", "Straight away, when an expense or purchase is added"],
   ["saved", "A calculator user saves", "Straight away, with what they measured"],
   ["morning", "Money to collect", "Every morning at 9"],
   ["overdue", "A job waits 30 days for a payment", "At 9, one message per job"],

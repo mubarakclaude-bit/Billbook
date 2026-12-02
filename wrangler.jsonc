@@ -12,8 +12,14 @@
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
 	},
+	// Demo mode keeps the phones signed up for notifications (and what was already told) here, so they survive restarts
+	"kv_namespaces": [{ "binding": "STATE", "id": "dd6b5c5dd24d4b02a7ec47a2c72adb13" }],
 	// DEMO_MODE: made-up data kept in memory, no database, no login. Remove it once a real database is connected.
 	"vars": {
-		"DEMO_MODE": "1"
-	}
+		"DEMO_MODE": "1",
+		// The public half of the notification key pair; the private half is the secret VAPID_PRIVATE_KEY
+		"VAPID_PUBLIC_KEY": "BCLEEnDp6RmBXAa8k-WF9FZONbx80Lh6jPImd3WJFYhkmkEidIBf9S5Ws_g0ahFEZB04_g5Vpl_e-CwG1GR9NOU"
+	},
+	// The hourly look for things to tell the owner (worker.ts calls /api/tick); :30 UTC is on the hour in India
+	"triggers": { "crons": ["30 * * * *"] }
 }

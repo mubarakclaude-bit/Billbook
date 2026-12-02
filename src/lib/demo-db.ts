@@ -1,6 +1,9 @@
 // Demo mode: a small SQLite database kept in the server's memory, filled with made-up data on first use.
 // It answers the same calls as Cloudflare D1, so the rest of the app does not know the difference.
-// Nothing is saved anywhere: when the server restarts, the sample data comes back and changes are gone.
+// Shop records are not saved: when the server restarts, the sample data comes back and changes are gone.
+// Only the notification state (phones signed up, what was already told, which kinds are off) is kept, in the
+// STATE key-value store, so notifications keep working across restarts.
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 type Param = string | number | null;
 type SqlDb = {
@@ -11,12 +14,57 @@ type SqlDb = {
 };
 
 // worker.ts builds the database (and imports the SQLite engine once, so the bundle has a single copy)
-const g = globalThis as unknown as { __demoDb?: Promise<SqlDb>; };
+const g = globalThis as unknown as { __demoDb?: Promise<SqlDb>; __stateLoaded?: Promise<void> };
 
 /** The database is built once when the worker starts (worker.ts), not during a visit: a visit has only 10 ms of CPU on the free plan. */
-function open(): Promise<SqlDb> {
+async function open(): Promise<SqlDb> {
   if (!g.__demoDb) throw new Error("Demo database was not started");
-  return g.__demoDb;
+  const d = await g.__demoDb;
+  g.__stateLoaded ??= loadState(d);
+  await g.__stateLoaded;
+  return d;
+}
+
+type Kv = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
+type State = { subs: [number, string, string, string][]; notices: [string, string][]; off: string };
+const KEPT = /\b(push_subs|notices)\b|UPDATE settings SET notify_off/i;
+
+function kv(): Kv | undefined {
+  try {
+    return (getCloudflareContext().env as { STATE?: Kv }).STATE;
+  } catch {
+    return undefined;
+  }
+}
+
+function rows(d: SqlDb, sql: string): unknown[][] {
+  const stmt = d.prepare(sql);
+  const out: unknown[][] = [];
+  while (stmt.step()) out.push(Object.values(stmt.getAsObject()));
+  stmt.free();
+  return out;
+}
+
+async function loadState(d: SqlDb) {
+  const raw = await kv()?.get("state").catch(() => null);
+  if (!raw) return;
+  const state = JSON.parse(raw) as State;
+  for (const [user, endpoint, p256dh, auth] of state.subs ?? [])
+    d.run("INSERT OR IGNORE INTO push_subs (user_id, endpoint, p256dh, auth) VALUES (?, ?, ?, ?)", [user, endpoint, p256dh, auth]);
+  for (const [key, at] of state.notices ?? []) d.run("INSERT OR IGNORE INTO notices (key, sent_at) VALUES (?, ?)", [key, at]);
+  d.run("UPDATE settings SET notify_off = ? WHERE id = 1", [state.off ?? ""]);
+}
+
+async function saveState(d: SqlDb) {
+  const store = kv();
+  if (!store) return;
+  const off = rows(d, "SELECT notify_off FROM settings WHERE id = 1")[0]?.[0] ?? "";
+  const state = {
+    subs: rows(d, "SELECT user_id, endpoint, p256dh, auth FROM push_subs"),
+    notices: rows(d, "SELECT key, sent_at FROM notices"),
+    off,
+  };
+  await store.put("state", JSON.stringify(state));
 }
 
 type Meta = { last_row_id: number; changes: number };
@@ -51,7 +99,10 @@ class Statement {
     return this.exec<T>(await open());
   }
   async run() {
-    return this.exec<unknown>(await open());
+    const d = await open();
+    const result = this.exec<unknown>(d);
+    if (KEPT.test(this.sql)) await saveState(d);
+    return result;
   }
   async first<T>(column?: string): Promise<T | null> {
     const row = (await this.all<Record<string, unknown>>()).results[0];
@@ -68,6 +119,7 @@ export const demoDb = {
     try {
       const out = statements.map((s) => s.exec<unknown>(d));
       d.exec("COMMIT");
+      if (statements.some((s) => KEPT.test(s.sql))) await saveState(d);
       return out;
     } catch (e) {
       d.exec("ROLLBACK");

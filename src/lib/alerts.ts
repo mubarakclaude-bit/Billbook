@@ -2,6 +2,7 @@
 // (worker.ts → /api/tick). Each check reads the shop's records only; the one table it writes is `notices`, its
 // memory of what it already said, so nothing is sent twice. Every kind can be switched off in More.
 import { LOW_STOCK, loadInsights, OWING, slipChecks } from "./insights";
+import { db } from "./db";
 import { rs } from "./money";
 import { sendToOwner, type PushMessage } from "./push";
 import type { Settings } from "./settings";
@@ -54,19 +55,21 @@ type Found = { key: string; message: PushMessage };
  * One hourly look at the shop. Returns what it sent (or, with `dry`, what it would send, saving nothing).
  * The first run ever only notes what is already there, so turning this on does not bring a flood of old news.
  */
-export async function runAlerts(env: Env, options: { at?: Date; dry?: boolean } = {}): Promise<{ sent: number; messages: Outgoing[] }> {
-  const d = env.DB;
+export async function runAlerts(env: Env, options: { at?: Date; dry?: boolean; inbox?: boolean } = {}): Promise<{ sent: number; messages: Outgoing[] }> {
+  // `inbox`: everything that needs attention right now, for the Notifications screen (any hour, nothing remembered)
+  const inbox = Boolean(options.inbox);
+  const d = db();
   const s = await d.prepare("SELECT * FROM settings WHERE id = 1").first<Settings>();
   if (!s) return { sent: 0, messages: [] };
   const clock = shopClock(s.timezone, options.at);
   const { date: today, hour } = clock;
   const money = (minor: number) => rs(minor, s.currency);
   const number = (seq: number) => `${s.quote_prefix}${seq}`;
-  const on = (kind: NotifyKind) => kindOn(s, kind);
-  const inWindow = (from: number) => hour >= from && hour <= from + TIMES.lateBy;
+  const on = (kind: NotifyKind) => inbox || kindOn(s, kind);
+  const inWindow = (from: number) => inbox || (hour >= from && hour <= from + TIMES.lateBy);
 
-  const seen = new Set((await d.prepare("SELECT key FROM notices").all<{ key: string }>()).results.map((r) => r.key));
-  const firstRun = !seen.has("started");
+  const seen = inbox ? new Set<string>() : new Set((await d.prepare("SELECT key FROM notices").all<{ key: string }>()).results.map((r) => r.key));
+  const firstRun = !inbox && !seen.has("started");
   const out: Outgoing[] = [];
   const remember: string[] = [];
   const forget: string[] = [];
@@ -76,7 +79,7 @@ export async function runAlerts(env: Env, options: { at?: Date; dry?: boolean } 
     const fresh = found.filter((f) => !seen.has(f.key));
     remember.push(...fresh.map((f) => f.key));
     if (firstRun || !on(kind) || fresh.length === 0) return;
-    if (fresh.length > MAX_EACH) out.push({ kind, ...together(fresh.length) });
+    if (!inbox && fresh.length > MAX_EACH) out.push({ kind, ...together(fresh.length) });
     else out.push(...fresh.map((f) => ({ kind, ...f.message })));
   }
   /** Once a day (or week, or month): skipped if already sent for that key */
@@ -263,7 +266,7 @@ export async function runAlerts(env: Env, options: { at?: Date; dry?: boolean } 
   }
 
   if (firstRun) remember.push("started");
-  if (options.dry) return { sent: 0, messages: out };
+  if (options.dry || inbox) return { sent: 0, messages: out };
 
   // Remember first, so a slow phone service can never cause a second copy next hour
   const writes = [

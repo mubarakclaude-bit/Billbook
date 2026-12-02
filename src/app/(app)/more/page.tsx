@@ -1,9 +1,8 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import Link from "next/link";
-import { Notifications } from "@/components/notifications";
 import { logoutAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { runAlerts } from "@/lib/alerts";
 
 const links = [
   ["/customers", "Customers", "Everyone you have given an estimate to"],
@@ -15,7 +14,9 @@ const links = [
 ] as const;
 
 export default async function MorePage() {
-  const [user, s] = await Promise.all([requireUser(), getSettings()]);
+  const user = await requireUser();
+  const env = getCloudflareContext().env as unknown as Parameters<typeof runAlerts>[0];
+  const { messages } = await runAlerts(env, { inbox: true });
   return (
     <div className="space-y-6">
       {/* The tab bar already says where he is; the Insights button sits in the top bar instead */}
@@ -31,7 +32,19 @@ export default async function MorePage() {
           </Link>
         ))}
       </div>
-      <Notifications publicKey={(getCloudflareContext().env as { VAPID_PUBLIC_KEY?: string }).VAPID_PUBLIC_KEY ?? ""} off={s.notify_off.split("|").filter(Boolean)} />
+      <section className="space-y-2">
+        <h2 className="h2">Notifications</h2>
+        <Link href="/notifications" className="card flex items-center justify-between gap-3">
+          <div>
+            <div className="font-semibold">Notifications</div>
+            <div className="text-sm text-muted">{messages.length > 0 ? `${messages.length} thing${messages.length === 1 ? "" : "s"} need attention` : "Nothing needs you right now"} · phone alerts and what to be told</div>
+          </div>
+          <span className="flex items-center gap-2">
+            {messages.length > 0 && <span className="min-w-7 rounded-full bg-brand px-2 py-0.5 text-center text-sm font-bold text-white">{messages.length}</span>}
+            <span className="text-xl text-muted">›</span>
+          </span>
+        </Link>
+      </section>
       <form action={logoutAction}>
         <button className="btn btn-quiet w-full">Log out</button>
       </form>

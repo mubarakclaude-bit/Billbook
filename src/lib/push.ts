@@ -3,10 +3,11 @@
 // message to it encrypted, signed with the shop's own key pair (VAPID), as RFC 8291 and RFC 8292 describe.
 // The public key is `VAPID_PUBLIC_KEY` (a plain variable); the private one is the secret `VAPID_PRIVATE_KEY`.
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { db } from "./db";
 
 export type PushMessage = { title: string; body: string; url: string };
 type Sub = { id: number; endpoint: string; p256dh: string; auth: string };
-type PushEnv = { DB: D1Database; VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_KEY?: string };
+type PushEnv = { VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_KEY?: string };
 
 const enc = new TextEncoder();
 
@@ -77,7 +78,7 @@ export async function vapid(endpoint: string, publicKey: string, privateKey: str
 /** Sends one message to every phone the owner turned notifications on for. Returns how many it reached. */
 export async function sendToOwner(env: PushEnv, message: PushMessage): Promise<number> {
   if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return 0;
-  const { results: subs } = await env.DB.prepare(
+  const { results: subs } = await db().prepare(
     "SELECT p.id, p.endpoint, p.p256dh, p.auth FROM push_subs p JOIN users u ON u.id = p.user_id WHERE u.role = 'owner'",
   ).all<Sub>();
   const payload = enc.encode(JSON.stringify(message));
@@ -96,7 +97,7 @@ export async function sendToOwner(env: PushEnv, message: PushMessage): Promise<n
           body: await encrypt(sub, payload),
         });
         // The phone turned them off or the app was removed: forget it
-        if (response.status === 404 || response.status === 410) await env.DB.prepare("DELETE FROM push_subs WHERE id = ?").bind(sub.id).run();
+        if (response.status === 404 || response.status === 410) await db().prepare("DELETE FROM push_subs WHERE id = ?").bind(sub.id).run();
         return response.ok;
       } catch {
         return false;

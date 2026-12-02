@@ -27,7 +27,9 @@ import { all, db, first, run } from "./db";
 import { TIPS_COOKIE, tipsOn } from "./insights";
 import { parseMoney, rs, toMinor } from "./money";
 import { readRules } from "./curtain-calc";
-import { notifyOwner, sendToOwner } from "./push";
+import { notifyOwner, sendToOwner, type PushMessage } from "./push";
+import type { NotifyKind } from "./notify-kinds";
+import type { Settings } from "./settings";
 import { kindOn, NOTIFY_KINDS } from "./alerts";
 import { getSettings } from "./settings";
 import { minutesAgo, RULES } from "./tips";
@@ -59,6 +61,25 @@ const MIN_PASSWORD = 10;
  */
 async function future(date: string): Promise<string | null> {
   return date > today((await getSettings()).timezone) ? "The date cannot be after today." : null;
+}
+
+
+/** Tells the owner's phones about something that just happened, if he keeps that kind switched on. Never slows the screen. */
+async function tell(kind: NotifyKind, make: (s: Settings) => PushMessage | Promise<PushMessage>) {
+  try {
+    const settings = await getSettings();
+    if (kindOn(settings, kind)) notifyOwner(await make(settings));
+  } catch {
+    // A notification must never stop the work itself
+  }
+}
+
+/** "Name, Place" of an estimate's customer, with its number. */
+async function whoFor(estimateId: number) {
+  return first<{ name: string; place: string; seq: number; total: number; billed: number }>(
+    `SELECT c.name, c.place, e.seq, e.total, ${BILLED} AS billed FROM estimates e JOIN customers c ON c.id = e.customer_id WHERE e.id = ?`,
+    estimateId,
+  );
 }
 
 // ---------- Login ----------
@@ -426,7 +447,12 @@ export async function saveEstimateAction(payload: EstimatePayload): Promise<Form
       ? [d.prepare("UPDATE calculations SET estimate_id = (SELECT id FROM estimates ORDER BY seq DESC LIMIT 1) WHERE id = ?").bind(Number(payload.calcId))]
       : []),
   ]);
-  redirect(`/estimates/${results[0].meta.last_row_id}`);
+  const newId = results[0].meta.last_row_id;
+  await tell("estimate", async (s) => {
+    const who = await whoFor(newId);
+    return { title: `New estimate ${s.quote_prefix}${who?.seq ?? ""}: ${rs(who?.total ?? 0, s.currency)}`, body: who ? `For ${who.name}${who.place ? `, ${who.place}` : ""}.` : "Tap to see it.", url: `/estimates/${newId}` };
+  });
+  redirect(`/estimates/${newId}`);
 }
 
 /** Moves an estimate between waiting ('open'), agreed ('confirmed') and cancelled. */
@@ -441,6 +467,15 @@ export async function setEstimateStatusAction(_: FormState, form: FormData): Pro
     return { error: "This estimate has bills. Cancel its bills first." };
   }
   await run("UPDATE estimates SET status = ? WHERE id = ?", status, estimateId);
+  if (status !== "open")
+    await tell("agreed", async (s) => {
+      const who = await whoFor(estimateId);
+      return {
+        title: `${who?.name ?? "An estimate"} ${status === "confirmed" ? "agreed" : "cancelled"}`,
+        body: `Estimate ${s.quote_prefix}${who?.seq ?? ""} for ${rs(who?.total ?? 0, s.currency)} is now ${status === "confirmed" ? "agreed. Raise a bill when money comes in." : "cancelled."}`,
+        url: `/estimates/${estimateId}`,
+      };
+    });
   revalidatePath(`/estimates/${estimateId}`);
   return {};
 }
@@ -497,8 +532,18 @@ export async function raiseBillAction(_: FormState, form: FormData): Promise<For
       .bind(estimateId, date, amount, text(form, "method", 30) || "Cash", text(form, "note", 200), JSON.stringify(lines), estimate.total),
     d.prepare("UPDATE estimates SET status = 'confirmed' WHERE id = ?").bind(estimateId),
   ]);
+  const billId = results[0].meta.last_row_id;
+  await tell("payment", async (s) => {
+    const who = await whoFor(estimateId);
+    const left = who ? who.total - who.billed : 0;
+    return {
+      title: `${rs(amount, s.currency)} received${who ? ` from ${who.name}` : ""}`,
+      body: left > 0 ? `${rs(left, s.currency)} still to collect on estimate ${s.quote_prefix}${who?.seq}.` : `Estimate ${s.quote_prefix}${who?.seq ?? ""} is now fully paid.`,
+      url: `/bills/${billId}`,
+    };
+  });
   // "new" lets the bill screen open with a confirmation that it went through
-  redirect(`/bills/${results[0].meta.last_row_id}?new=1`);
+  redirect(`/bills/${billId}?new=1`);
 }
 
 export async function setBillStatusAction(_: FormState, form: FormData): Promise<FormState> {
@@ -669,6 +714,11 @@ export async function addExpenseAction(_: FormState, form: FormData): Promise<Fo
     amount,
     estimateId,
   );
+  await tell("expense", (s) => ({
+    title: `${rs(amount, s.currency)} spent`,
+    body: [text(form, "category", 50), text(form, "description", 200)].filter(Boolean).join(": ") || "An expense was added.",
+    url: "/expenses",
+  }));
   revalidatePath("/expenses");
   if (estimateId) revalidatePath(`/estimates/${estimateId}`);
   // Added from an estimate's screen: go back to it
@@ -735,6 +785,7 @@ export async function addPurchaseAction(_: FormState, form: FormData): Promise<F
   revalidatePath("/purchases");
   revalidatePath("/stock");
   const stocked = qty === null ? "" : " Added to stock.";
+  await tell("expense", (s) => ({ title: `${rs(amount, s.currency)} spent on ${name}`, body: qty ? `Bought ${qty} ${text(form, "unit", 20)}.`.replace(" .", ".") : "A purchase was added.", url: "/purchases" }));
   return { ok: cloth ? `Added.${stocked} ${cloth.name} now sells at its new price.` : `Added.${stocked}` };
 }
 
@@ -1031,6 +1082,6 @@ export async function saveNotifyAction(off: string[]): Promise<void> {
 export async function testPushAction(): Promise<FormState> {
   await requireUser();
   const env = getCloudflareContext().env as unknown as Parameters<typeof sendToOwner>[0];
-  const reached = await sendToOwner(env, { title: "Bill Book", body: "Notifications are working on this phone.", url: "/more" });
+  const reached = await sendToOwner(env, { title: "Bill Book", body: "Notifications are working on this phone.", url: "/notifications" });
   return reached ? { ok: `Sent to ${reached} phone${reached === 1 ? "" : "s"}.` } : { error: "Could not send. Turn notifications off and on again." };
 }

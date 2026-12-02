@@ -14,7 +14,7 @@ const tabs = [
   { href: "/estimates", label: "Estimates", icon: icons.estimate, also: [] },
   { href: "/stock", label: "Stock", icon: icons.products, also: ["/purchases"] },
   { href: "/reports", label: "Money", icon: icons.money, also: ["/bills", "/expenses"] },
-  { href: "/more", label: "More", icon: icons.more, also: ["/customers", "/items", "/calculator", "/settings", "/insights"] },
+  { href: "/more", label: "More", icon: icons.more, also: ["/notifications", "/customers", "/items", "/calculator", "/settings", "/insights"] },
 ];
 const manage = [
   { href: "/insights", label: "Insights", icon: icons.bulb },
