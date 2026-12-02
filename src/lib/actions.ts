@@ -1082,6 +1082,6 @@ export async function saveNotifyAction(off: string[]): Promise<void> {
 export async function testPushAction(): Promise<FormState> {
   await requireUser();
   const env = getCloudflareContext().env as unknown as Parameters<typeof sendToOwner>[0];
-  const reached = await sendToOwner(env, { title: "Bill Book", body: "Notifications are working on this phone.", url: "/notifications" });
+  const reached = await sendToOwner(env, { title: "CurtainDesk", body: "Notifications are working on this phone.", url: "/notifications" });
   return reached ? { ok: `Sent to ${reached} phone${reached === 1 ? "" : "s"}.` } : { error: "Could not send. Turn notifications off and on again." };
 }

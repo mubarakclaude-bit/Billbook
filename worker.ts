@@ -18,7 +18,7 @@ type Ctx = { waitUntil(promise: Promise<unknown>): void };
 const worker = {
   fetch: app.fetch,
   async scheduled(_event: unknown, env: Env, ctx: Ctx) {
-    const request = new Request("https://billbook.billbook.workers.dev/api/tick", { headers: { "x-billbook-cron": env.CRON_SECRET ?? "" } });
+    const request = new Request("https://curtaindesk.billbook.workers.dev/api/tick", { headers: { "x-curtaindesk-cron": env.CRON_SECRET ?? "" } });
     ctx.waitUntil(app.fetch(request, env, ctx));
   },
 };

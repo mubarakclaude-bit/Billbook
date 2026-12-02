@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "billbook",
+      "name": "curtaindesk",
       "runtimeExecutable": "/bin/sh",
       "runtimeArgs": ["-c", "export PATH=/usr/local/bin:$PATH; cd /Users/musa_1/Documents/GitHub/billbook && exec npm run dev"],
       "port": 3000

@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { db, isDemo } from "./db";
 import type { Settings } from "./settings";
 
-export const SESSION_COOKIE = "billbook_session";
+export const SESSION_COOKIE = "curtaindesk_session";
 
 /** Who is logged in. "owner" runs the shop; "calc" may use only the curtain calculator. */
 export type SessionUser = { id: number; email: string; role: "owner" | "calc"; name: string; link_code: string | null };
@@ -23,7 +23,7 @@ export const loadRequest = cache(async (): Promise<{ user: SessionUser | null; s
   if (isDemo()) {
     // Demo: nobody logs in; the visitor is always the shop owner
     const settings = await d.prepare("SELECT * FROM settings WHERE id = 1").first<Settings>();
-    return { user: { id: 1, email: "demo@billbook.app", role: "owner", name: "Demo", link_code: null }, settings };
+    return { user: { id: 1, email: "demo@curtaindesk.app", role: "owner", name: "Demo", link_code: null }, settings };
   }
   const settingsQuery = d.prepare("SELECT * FROM settings WHERE id = 1");
   if (!token) return { user: null, settings: await settingsQuery.first<Settings>() };

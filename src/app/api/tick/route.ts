@@ -10,7 +10,7 @@ type Env = Parameters<typeof runAlerts>[0] & { CRON_SECRET?: string };
  */
 export async function GET(request: Request) {
   const env = getCloudflareContext().env as unknown as Env;
-  if (!env.CRON_SECRET || request.headers.get("x-billbook-cron") !== env.CRON_SECRET) return new Response("Not found", { status: 404 });
+  if (!env.CRON_SECRET || request.headers.get("x-curtaindesk-cron") !== env.CRON_SECRET) return new Response("Not found", { status: 404 });
   const query = new URL(request.url).searchParams;
   const at = query.get("at") ? new Date(query.get("at")!) : undefined;
   return Response.json(await runAlerts(env, { at: at && !isNaN(at.getTime()) ? at : undefined, dry: query.get("dry") === "1" }));

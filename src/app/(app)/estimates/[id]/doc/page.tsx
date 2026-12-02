@@ -20,7 +20,7 @@ export default async function EstimateDocPage({ params }: { params: Promise<{ id
       <div className="space-y-3 print:hidden">
         <BackLink href={`/estimates/${estimate.id}`}>Back</BackLink>
         <div className="flex flex-wrap items-center gap-2">
-          <ShareSheet sheetId="sheet" filename={`Bill Book estimate ${number}.jpg`} format="jpeg" label="Send on WhatsApp" />
+          <ShareSheet sheetId="sheet" filename={`CurtainDesk estimate ${number}.jpg`} format="jpeg" label="Send on WhatsApp" />
           <PrintButton />
         </div>
       </div>

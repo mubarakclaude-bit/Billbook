@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { enablePush, pushState, type State } from "@/components/notifications";
 import { haptic } from "@/lib/haptics";
 
-const LATER = "billbook-notify-later";
+const LATER = "curtaindesk-notify-later";
 
 /**
  * A card on Home asking to turn notifications on, shown until they are on.
@@ -61,7 +61,7 @@ export function NotifyPrompt({ publicKey }: { publicKey: string }) {
       </div>
       {state === "iphone-install" && (
         <p className="rounded-xl bg-white px-3 py-2.5 text-sm">
-          On iPhone: tap <strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>. Open Bill Book from there and tap Turn on.
+          On iPhone: tap <strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>. Open CurtainDesk from there and tap Turn on.
         </p>
       )}
       {state === "blocked" && <p className="rounded-xl bg-white px-3 py-2.5 text-sm">Notifications are blocked. Allow them for this site in the browser or phone settings, then come back.</p>}

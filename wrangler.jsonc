@@ -2,7 +2,7 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	// worker.ts wraps the app's own worker (.open-next/worker.js) to add the morning notification
 	"main": "worker.ts",
-	"name": "billbook",
+	"name": "curtaindesk",
 	"compatibility_date": "2026-10-01",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 	// Runs the app next to the database. Visitors in India are often routed through Europe, and without this

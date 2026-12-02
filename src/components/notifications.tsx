@@ -13,7 +13,7 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
 
 /**
  * Notifications on this phone: when a calculator user saves, and each morning what is left to collect.
- * On an iPhone they work only once Bill Book is added to the Home Screen and opened from there.
+ * On an iPhone they work only once CurtainDesk is added to the Home Screen and opened from there.
  */
 /** Asks the phone for permission and signs it up. Shared by the switch here and the prompt on Home. */
 export async function enablePush(publicKey: string): Promise<"blocked" | "off" | { ok?: string; error?: string }> {
@@ -115,11 +115,11 @@ export function Notifications({ publicKey, off: savedOff }: { publicKey: string;
       </div>
       {state === "iphone-install" && (
         <p className="rounded-xl bg-soft px-3 py-2.5 text-sm">
-          On an iPhone: tap the Share button in Safari, then <strong>Add to Home Screen</strong>. Open Bill Book from the Home Screen and turn this on here.
+          On an iPhone: tap the Share button in Safari, then <strong>Add to Home Screen</strong>. Open CurtainDesk from the Home Screen and turn this on here.
         </p>
       )}
-      {state === "unsupported" && <p className="text-sm text-muted">This browser cannot show notifications. Use Chrome on Android, or Bill Book added to an iPhone&apos;s Home Screen.</p>}
-      {state === "blocked" && <p className="text-sm text-muted">Notifications are blocked for Bill Book. Allow them in the phone&apos;s settings for this site, then come back.</p>}
+      {state === "unsupported" && <p className="text-sm text-muted">This browser cannot show notifications. Use Chrome on Android, or CurtainDesk added to an iPhone&apos;s Home Screen.</p>}
+      {state === "blocked" && <p className="text-sm text-muted">Notifications are blocked for CurtainDesk. Allow them in the phone&apos;s settings for this site, then come back.</p>}
       {state === "on" && (
         <ul className="divide-y divide-line">
           {NOTIFY_KINDS.map(([kind, label, hint]) => (
@@ -183,7 +183,7 @@ export function PushToggle({ publicKey }: { publicKey: string }) {
   }
   const hint =
     state === "blocked" ? "Blocked. Allow notifications for this site in the phone's settings."
-    : state === "iphone-install" ? "On iPhone: Share → Add to Home Screen, then open Bill Book from there."
+    : state === "iphone-install" ? "On iPhone: Share → Add to Home Screen, then open CurtainDesk from there."
     : state === "unsupported" ? "This browser cannot show notifications."
     : on ? "On for this phone" : "Off for this phone";
   return (

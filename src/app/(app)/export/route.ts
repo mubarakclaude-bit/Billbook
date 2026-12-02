@@ -49,10 +49,10 @@ export async function GET(request: Request) {
   if (what === "backup") {
     const results = await d.batch<Row>(BACKUP_TABLES.map((table) => d.prepare(`SELECT * FROM ${table}`)));
     const data = Object.fromEntries(BACKUP_TABLES.map((table, i) => [table, results[i].results]));
-    return download(JSON.stringify({ app: "billbook", made: stamp, note: "Amounts are in paise.", data }, null, 1), `billbook-backup-${stamp}.json`, "application/json");
+    return download(JSON.stringify({ app: "curtaindesk", made: stamp, note: "Amounts are in paise.", data }, null, 1), `curtaindesk-backup-${stamp}.json`, "application/json");
   }
   if (!(what in LISTS)) return new Response("Unknown export", { status: 404 });
   const { results } = await d.prepare(LISTS[what]).all<Row>();
   // The BOM makes Excel read the rupee sign and Malayalam names correctly
-  return download("﻿" + csv(results), `billbook-${what}-${stamp}.csv`, "text/csv");
+  return download("﻿" + csv(results), `curtaindesk-${what}-${stamp}.csv`, "text/csv");
 }

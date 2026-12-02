@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 
-// Lets the shop owner add Bill Book to his phone's home screen and open it full-screen like an app
+// Lets the shop owner add CurtainDesk to his phone's home screen and open it full-screen like an app
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Bill Book",
-    short_name: "Bill Book",
-    description: "Estimates, bills and accounts for Bill Book",
+    name: "CurtainDesk",
+    short_name: "CurtainDesk",
+    description: "Estimates, bills and accounts for CurtainDesk",
     start_url: "/",
     display: "standalone",
     background_color: "#f2f2f7",

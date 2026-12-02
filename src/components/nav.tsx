@@ -67,8 +67,8 @@ function LimitedNav({ name, path }: { name: string; path: string }) {
   return (
     <>
       <header className={`sticky top-0 z-20 h-16 flex items-center justify-between bg-canvas/90 px-5 backdrop-blur md:hidden print:hidden`}>
-        <Link href="/calculator" aria-label="Bill Book calculator">
-          <Image src="/logo.png" alt="Bill Book" width={1120} height={252} priority className="h-6 w-auto" />
+        <Link href="/calculator" aria-label="CurtainDesk calculator">
+          <Image src="/logo.png" alt="CurtainDesk" width={1120} height={252} priority className="h-6 w-auto" />
         </Link>
         <form action={logoutAction}>
           <button className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-muted">{name} · Log out</button>
@@ -83,8 +83,8 @@ function LimitedNav({ name, path }: { name: string; path: string }) {
         ))}
       </nav>
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col bg-white px-4 py-7 md:flex print:hidden">
-        <Link href="/calculator" aria-label="Bill Book calculator" className="px-3">
-          <Image src="/logo.png" alt="Bill Book" width={1120} height={252} priority className="h-7 w-auto" />
+        <Link href="/calculator" aria-label="CurtainDesk calculator" className="px-3">
+          <Image src="/logo.png" alt="CurtainDesk" width={1120} height={252} priority className="h-7 w-auto" />
         </Link>
         <nav className="mt-8 space-y-1 font-medium">
           {calcTabs.map((tab) => (
@@ -127,8 +127,8 @@ export function Nav({ tips = false, limited }: { tips?: boolean; /** A calculato
       {navigating && <div className="nav-progress print:hidden" role="progressbar" aria-label="Loading" />}
       {/* Phone: logo and the main action on top, four tabs at the thumb */}
       <header className={`sticky top-0 z-20 h-16 flex items-center justify-between bg-canvas/90 px-5 backdrop-blur md:hidden print:hidden`}>
-        <Link href="/" aria-label="Bill Book home">
-          <Image src="/logo.png" alt="Bill Book" width={1120} height={252} priority className="h-6 w-auto" />
+        <Link href="/" aria-label="CurtainDesk home">
+          <Image src="/logo.png" alt="CurtainDesk" width={1120} height={252} priority className="h-6 w-auto" />
         </Link>
         {/* Home has its own New estimate button in the main card */}
         {editing ? (
@@ -157,8 +157,8 @@ export function Nav({ tips = false, limited }: { tips?: boolean; /** A calculato
 
       {/* Computer: the same places down the side */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col bg-white px-4 py-7 md:flex print:hidden">
-        <Link href="/" aria-label="Bill Book home" className="px-3">
-          <Image src="/logo.png" alt="Bill Book" width={1120} height={252} priority className="h-7 w-auto" />
+        <Link href="/" aria-label="CurtainDesk home" className="px-3">
+          <Image src="/logo.png" alt="CurtainDesk" width={1120} height={252} priority className="h-7 w-auto" />
         </Link>
         <Link href="/estimates/new" className="btn btn-primary mt-8 w-full py-3.5">
           <Icon d={icons.plus} className="h-4 w-4" /> New estimate

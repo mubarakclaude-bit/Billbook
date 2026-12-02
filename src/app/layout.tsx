@@ -5,22 +5,22 @@ import "./globals.css";
 // Apple devices show their own system font; Inter is the close match loaded everywhere else
 const font = Inter({ subsets: ["latin"], variable: "--font-app" });
 
-const description = "Estimates, bills and accounts for Bill Book";
+const description = "Estimates, bills and accounts for CurtainDesk";
 
 export const metadata: Metadata = {
   // Link previews (WhatsApp and others) need the image as a full web address
-  metadataBase: new URL("https://billbook.billbook.workers.dev"),
-  title: "Bill Book",
+  metadataBase: new URL("https://curtaindesk.billbook.workers.dev"),
+  title: "CurtainDesk",
   description,
   robots: { index: false, follow: false },
   openGraph: {
-    title: "Bill Book",
+    title: "CurtainDesk",
     description,
-    siteName: "Bill Book",
+    siteName: "CurtainDesk",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Bill Book" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "CurtainDesk" }],
   },
-  twitter: { card: "summary_large_image", title: "Bill Book", description, images: ["/og.png"] },
+  twitter: { card: "summary_large_image", title: "CurtainDesk", description, images: ["/og.png"] },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f2f2f7" };

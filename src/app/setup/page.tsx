@@ -13,7 +13,7 @@ export default async function SetupPage() {
   const needsCode = Boolean((getCloudflareContext().env as { SETUP_CODE?: string }).SETUP_CODE);
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-6 py-10">
-      <Image src="/logo.png" alt="Bill Book" width={1120} height={252} priority className="mx-auto mb-10 h-11 w-auto" />
+      <Image src="/logo.png" alt="CurtainDesk" width={1120} height={252} priority className="mx-auto mb-10 h-11 w-auto" />
       <h1 className="h1 text-center">Create your login</h1>
       <p className="mt-2 mb-6 text-center text-muted">You only do this once.</p>
       <ActionForm action={setupAction} className="space-y-3">
