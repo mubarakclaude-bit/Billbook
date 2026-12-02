@@ -13,9 +13,9 @@
   /* Apple devices use their own San Francisco; everything else gets Inter, which is drawn to match it */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-app), system-ui, "Segoe UI", Roboto, sans-serif;
   /* A little deeper than the logo red, so white text on it is readable (4.8:1) */
-  --color-brand: #d7323a;
-  --color-brand-dark: #b3202a;
-  --color-blush: #fdecec;
+  --color-brand: #0176d3;
+  --color-brand-dark: #014486;
+  --color-blush: #eaf5fe;
   --color-ink: #1c1c1e;
   --color-muted: #636366;
   --color-line: #e0e0e6;

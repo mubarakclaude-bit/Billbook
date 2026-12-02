@@ -1,7 +1,6 @@
 // Demo mode: a small SQLite database kept in the server's memory, filled with made-up data on first use.
 // It answers the same calls as Cloudflare D1, so the rest of the app does not know the difference.
 // Nothing is saved anywhere: when the server restarts, the sample data comes back and changes are gone.
-import { SEED } from "./demo-seed";
 
 type Param = string | number | null;
 type SqlDb = {
@@ -11,17 +10,12 @@ type SqlDb = {
   getRowsModified(): number;
 };
 
-// worker.ts loads the SQLite engine once and hands it over here (importing it here would put a second copy in the bundle)
-const g = globalThis as unknown as { __demoDb?: Promise<SqlDb>; __initSqlJs?: () => Promise<{ Database: new () => SqlDb }> };
+// worker.ts builds the database (and imports the SQLite engine once, so the bundle has a single copy)
+const g = globalThis as unknown as { __demoDb?: Promise<SqlDb>; };
 
+/** The database is built once when the worker starts (worker.ts), not during a visit: a visit has only 10 ms of CPU on the free plan. */
 function open(): Promise<SqlDb> {
-  g.__demoDb ??= (async () => {
-    const SQL = await g.__initSqlJs!();
-    const d = new SQL.Database();
-    d.exec("PRAGMA foreign_keys = ON");
-    d.exec(SEED);
-    return d;
-  })();
+  if (!g.__demoDb) throw new Error("Demo database was not started");
   return g.__demoDb;
 }
 

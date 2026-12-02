@@ -9,7 +9,7 @@ const description = "Estimates, bills and accounts for Bill Book";
 
 export const metadata: Metadata = {
   // Link previews (WhatsApp and others) need the image as a full web address
-  metadataBase: new URL("https://billbook.mubarakclaude.workers.dev"),
+  metadataBase: new URL("https://billbook.billbook.workers.dev"),
   title: "Bill Book",
   description,
   robots: { index: false, follow: false },

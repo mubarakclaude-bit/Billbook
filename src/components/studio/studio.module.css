@@ -1,7 +1,7 @@
 /* Window Studio: the whole screen, nothing scrolls. The room is picked inside the 3D frame, both measuring
    tapes are built into its edges, four choices sit under it, and the cloth and price stay at the bottom. */
 .root {
-  --brand: #d7323a;
+  --brand: #0176d3;
   --ink: #1c1c1e;
   --ink-2: #2a2a2e;
   --muted: #636366;
@@ -154,7 +154,7 @@ button.title { cursor: pointer; }
 .money i { font-style: normal; font-size: 10.5px; line-height: 1.3; color: #8e8e93; display: block; font-variant-numeric: tabular-nums; }
 
 .toast { position: absolute; left: 14px; right: 14px; bottom: calc(var(--bottom, 300px) + 12px); background: var(--card); color: var(--ink); border-radius: 18px; padding: 12px 14px; font-size: 13px; line-height: 1.45; z-index: 9; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18); font-weight: 600; }
-.toast.bad { color: #b3202a; }
+.toast.bad { color: #014486; }
 
 /* Inside the panels */
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
