@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { saveEstimateAction, type EstimatePayload } from "@/lib/actions";
+import { haptic } from "@/lib/haptics";
 import { calc } from "@/lib/calc";
 import type { Category, Customer, Item } from "@/lib/estimates";
 import { fmtQty, parseMoney, rs, toMajor, toMinor } from "@/lib/money";
@@ -293,18 +294,21 @@ function Editor({ customers, items, shop, usual = 0, tips = false, initial }: Ed
       again,
       calcId: initial.calcId,
     };
+    haptic("tap");
     startSaving(async () => {
       try {
         const result = await saveEstimateAction(payload);
-        if (result?.confirm) return setRepeat({ text: result.confirm, href: result.href });
-        if (result?.error) return setError(result.error);
+        if (result?.confirm) return (haptic("error"), setRepeat({ text: result.confirm, href: result.href }));
+        if (result?.error) return (haptic("error"), setError(result.error));
         if (!initial.id) localStorage.removeItem(DRAFT);
       } catch (problem) {
         // Moving to the saved estimate is reported as a thrown "redirect"; anything else is a real failure
         if (isRedirect(problem)) {
           if (!initial.id) localStorage.removeItem(DRAFT);
+          haptic("success");
           throw problem;
         }
+        haptic("error");
         setError("Not saved. Check your internet and tap Save again. What you typed is still here.");
       }
     });

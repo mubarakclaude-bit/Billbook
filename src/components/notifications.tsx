@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { removePushAction, saveNotifyAction, savePushAction, testPushAction } from "@/lib/actions";
 import { NOTIFY_KINDS } from "@/lib/notify-kinds";
 
-type State = "checking" | "unsupported" | "iphone-install" | "blocked" | "off" | "on";
+export type State = "checking" | "unsupported" | "iphone-install" | "blocked" | "off" | "on";
 
 function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
   const plain = atob(base64url.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((base64url.length + 3) % 4));
@@ -15,6 +15,28 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
  * Notifications on this phone: when a calculator user saves, and each morning what is left to collect.
  * On an iPhone they work only once Bill Book is added to the Home Screen and opened from there.
  */
+/** Asks the phone for permission and signs it up. Shared by the switch here and the prompt on Home. */
+export async function enablePush(publicKey: string): Promise<"blocked" | "off" | { ok?: string; error?: string }> {
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") return permission === "denied" ? "blocked" : "off";
+  await navigator.serviceWorker.register("/sw.js");
+  const registration = await navigator.serviceWorker.ready;
+  const sub =
+    (await registration.pushManager.getSubscription()) ??
+    (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) }));
+  return savePushAction(sub.toJSON());
+}
+
+/** Works out whether this phone can have notifications and whether they are on. */
+export async function pushState(): Promise<State> {
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const installed = window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return iphone && !installed ? "iphone-install" : "unsupported";
+  if (Notification.permission === "denied") return "blocked";
+  const registration = await navigator.serviceWorker.getRegistration();
+  return (await registration?.pushManager.getSubscription()) ? "on" : "off";
+}
+
 function Switch({ on, label, busy, onClick, small }: { on: boolean; label: string; busy?: boolean; onClick: () => void; small?: boolean }) {
   return (
     <button
@@ -45,31 +67,15 @@ export function Notifications({ publicKey, off: savedOff }: { publicKey: string;
   const [busy, start] = useTransition();
 
   useEffect(() => {
-    (async () => {
-      const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
-      const installed = window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
-      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-        return setState(iphone && !installed ? "iphone-install" : "unsupported");
-      }
-      if (Notification.permission === "denied") return setState("blocked");
-      const registration = await navigator.serviceWorker.getRegistration();
-      const sub = await registration?.pushManager.getSubscription();
-      setState(sub ? "on" : "off");
-    })().catch(() => setState("unsupported"));
+    pushState().then(setState, () => setState("unsupported"));
   }, []);
 
   function turnOn() {
     setMessage({});
     start(async () => {
       try {
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") return setState(permission === "denied" ? "blocked" : "off");
-        await navigator.serviceWorker.register("/sw.js");
-        const registration = await navigator.serviceWorker.ready;
-        const sub =
-          (await registration.pushManager.getSubscription()) ??
-          (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) }));
-        const result = await savePushAction(sub.toJSON());
+        const result = await enablePush(publicKey);
+        if (result === "blocked" || result === "off") return setState(result);
         setMessage(result);
         if (!result.error) setState("on");
       } catch {

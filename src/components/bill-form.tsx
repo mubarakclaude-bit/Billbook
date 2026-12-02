@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useKeyboardInset } from "@/components/bottom-sheet";
 import { raiseBillAction } from "@/lib/actions";
+import { haptic } from "@/lib/haptics";
 import { parseMoney, rs, toMajor } from "@/lib/money";
 
 const METHODS = ["Cash", "UPI", "Bank transfer", "Cheque"];
@@ -55,14 +56,20 @@ export function BillForm({
     form.set("amount", amount);
     form.set("bill_date", date);
     form.set("method", method);
+    haptic("tap");
     startSaving(async () => {
       try {
         const result = await raiseBillAction({}, form);
+        if (result?.confirm || result?.error) haptic("error");
         if (result?.confirm) setRepeat({ text: result.confirm, href: result.href, ask: true });
         else if (result?.error && result.href) setRepeat({ text: result.error, href: result.href, ask: false });
         else if (result?.error) setError(result.error);
       } catch (problem) {
-        if (isRedirect(problem)) throw problem;
+        if (isRedirect(problem)) {
+          haptic("success");
+          throw problem;
+        }
+        haptic("error");
         setError("Not saved. Check your internet and try again.");
       }
     });

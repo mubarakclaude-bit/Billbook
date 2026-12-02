@@ -1,4 +1,6 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import Link from "next/link";
+import { NotifyPrompt } from "@/components/notify-prompt";
 import { Icon, icons } from "@/components/icons";
 import { InsightsButton } from "@/components/insights-button";
 import { requireUser } from "@/lib/auth";
@@ -65,6 +67,7 @@ export default async function HomePage() {
     <div className="space-y-6 lg:grid lg:grid-cols-[1.25fr_1fr] lg:items-start lg:gap-6 lg:space-y-0">
       <div className="space-y-6">
         <h1 className="sr-only">Home</h1>
+        <NotifyPrompt publicKey={(getCloudflareContext().env as { VAPID_PUBLIC_KEY?: string }).VAPID_PUBLIC_KEY ?? ""} />
         {/* Sits in the top bar beside the logo, where Home has no other button */}
         {tips && <div className="fixed top-2.5 right-5 z-30 md:hidden print:hidden"><InsightsButton dot={needsHim} /></div>}
 
