@@ -107,7 +107,7 @@ async function wrongTry(user: User, now: number) {
     if (kindOn(s, "login")) {
       notifyOwner(
         user.role === "owner"
-          ? { title: "Arthouse login locked", body: `Someone typed a wrong ${loginPin() ? "PIN" : "password"} ${MAX_ATTEMPTS} times. The login is locked for ${LOCK_MINUTES} minutes.`, url: "/more" }
+          ? { title: "Bill Book login locked", body: `Someone typed a wrong ${loginPin() ? "PIN" : "password"} ${MAX_ATTEMPTS} times. The login is locked for ${LOCK_MINUTES} minutes.`, url: "/more" }
           : { title: `${user.name || user.email} is locked out`, body: `${MAX_ATTEMPTS} wrong passwords on their calculator link. It opens again in ${LOCK_MINUTES} minutes.`, url: "/settings/calculator-users" },
       );
     }

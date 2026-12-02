@@ -22,7 +22,7 @@ type Sheet = null | "type" | "cloth" | "panels" | "count" | "rooms" | "details";
 type Who = { name: string; place: string; phone: string; note: string };
 
 // The studio keeps its own unsaved house on the device, apart from the calculator's
-const DRAFT = "arthouse-studio-v1";
+const DRAFT = "billbook-studio-v1";
 const subscribe = () => () => {};
 
 /** The studio remembers its windows on the device, so it is drawn only once the page is in the browser. */
@@ -417,7 +417,7 @@ function Studio({ items, customers, currency, saved, missing, owner = true, shop
             </button>
           ) : (
             <div className={css.title}>
-              <small>Arthouse <span className={css.beta}>Beta</span></small>
+              <small>Bill Book <span className={css.beta}>Beta</span></small>
               <b>Window Studio</b>
             </div>
           )}

@@ -15,7 +15,7 @@ export default async function CalculatorSignIn({ params }: { params: Promise<{ c
   const known = /^[0-9a-f]{24}$/.test(code) && (await first("SELECT 1 FROM users WHERE link_code = ? AND role = 'calc' AND active = 1", code));
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-6 py-10">
-      <Image src="/logo.png" alt="Arthouse" width={1120} height={252} priority className="mx-auto mb-10 h-11 w-auto" />
+      <Image src="/logo.png" alt="Bill Book" width={1120} height={252} priority className="mx-auto mb-10 h-11 w-auto" />
       <h1 className="h1 mb-2 text-center">Curtain calculator</h1>
       {known ? (
         <>

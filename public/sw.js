@@ -1,4 +1,4 @@
-// Arthouse service worker: shows the shop's notifications and opens the right screen when one is tapped.
+// Bill Book service worker: shows the shop's notifications and opens the right screen when one is tapped.
 // It does nothing else (no offline copy), so the app always loads fresh from the server.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -11,7 +11,7 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "Arthouse", {
+    self.registration.showNotification(data.title || "Bill Book", {
       body: data.body || "",
       icon: "/icon-192.png",
       badge: "/icon-192.png",

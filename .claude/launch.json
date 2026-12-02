@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "arthouse",
+      "name": "billbook",
       "runtimeExecutable": "/bin/sh",
-      "runtimeArgs": ["-c", "export PATH=/usr/local/bin:$PATH; cd /Users/musa_1/Documents/GitHub/arthouse && exec npm run dev"],
+      "runtimeArgs": ["-c", "export PATH=/usr/local/bin:$PATH; cd /Users/musa_1/Documents/GitHub/billbook && exec npm run dev"],
       "port": 3000
     }
   ]

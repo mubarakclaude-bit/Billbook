@@ -35,7 +35,7 @@ export type EditorProps = {
 
 const UNITS = ["Ft", "Rft", "Sq.ft", "Mtr", "Nos."];
 // A new estimate is kept on the device as it is typed, so a phone call or a reload does not lose it
-const DRAFT = "arthouse-estimate-draft-v1";
+const DRAFT = "billbook-estimate-draft-v1";
 let nextKey = 1;
 
 function loadDraft(): Draft | null {

@@ -83,7 +83,7 @@ export default async function BillPage({ params, searchParams }: { params: Promi
       <div className="space-y-3 print:hidden">
         <BackLink href={`/estimates/${estimate.id}`}>Back</BackLink>
         <div className="flex flex-wrap items-center gap-2">
-          <ShareSheet sheetId="sheet" filename={`Arthouse bill ${number}.jpg`} format="jpeg" label="Send on WhatsApp" />
+          <ShareSheet sheetId="sheet" filename={`Bill Book bill ${number}.jpg`} format="jpeg" label="Send on WhatsApp" />
           <PrintButton />
         </div>
         {/* Once the whole estimate is paid, one paper that shows every payment and nothing left to pay */}

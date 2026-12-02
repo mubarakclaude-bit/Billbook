@@ -30,7 +30,7 @@ export type SavedCalc = {
 type Who = { name: string; place: string; phone: string; note: string };
 
 // Bumped when the saved shape changes, so an old copy on a device is not misread
-const STORE = "arthouse-calculator-v2";
+const STORE = "billbook-calculator-v2";
 // Bumped when the owner changes a rule, so a device that kept the old default picks up the new one
 const RULES_VERSION = 2;
 const ROUNDING: [Rounding, string][] = [

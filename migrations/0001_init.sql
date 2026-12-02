@@ -3,7 +3,7 @@
 
 CREATE TABLE settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
-  shop_name TEXT NOT NULL DEFAULT 'Arthouse',
+  shop_name TEXT NOT NULL DEFAULT 'Bill Book',
   address TEXT NOT NULL DEFAULT '',
   phone TEXT NOT NULL DEFAULT '9633189600',
   tax_id TEXT NOT NULL DEFAULT '',

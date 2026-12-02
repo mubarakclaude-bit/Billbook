@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { db } from "./db";
 import type { Settings } from "./settings";
 
-export const SESSION_COOKIE = "arthouse_session";
+export const SESSION_COOKIE = "billbook_session";
 
 /** Who is logged in. "owner" runs the shop; "calc" may use only the curtain calculator and Window Studio. */
 export type SessionUser = { id: number; email: string; role: "owner" | "calc"; name: string; link_code: string | null };

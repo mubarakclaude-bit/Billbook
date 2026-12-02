@@ -41,7 +41,7 @@ export default async function StatementPage({ params }: { params: Promise<{ id: 
       <div className="space-y-3 print:hidden">
         <BackLink href={`/estimates/${id}`}>Back</BackLink>
         <div className="flex flex-wrap items-center gap-2">
-          <ShareSheet sheetId="sheet" filename={`Arthouse zero-balance statement ${number}.jpg`} format="jpeg" label="Send on WhatsApp" />
+          <ShareSheet sheetId="sheet" filename={`Bill Book zero-balance statement ${number}.jpg`} format="jpeg" label="Send on WhatsApp" />
           <PrintButton />
         </div>
       </div>

@@ -2,7 +2,7 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	// worker.ts wraps the app's own worker (.open-next/worker.js) to add the morning notification
 	"main": "worker.ts",
-	"name": "arthouse",
+	"name": "billbook",
 	"compatibility_date": "2026-10-01",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 	// Runs the app next to the database. Visitors in India are often routed through Europe, and without this
@@ -15,8 +15,8 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "arthouse",
-			"database_id": "190cda95-da34-455f-80c0-8adb19ea8541",
+			"database_name": "billbook",
+			"database_id": "REPLACE_WITH_NEW_D1_ID",
 			"migrations_dir": "migrations"
 		}
 	],

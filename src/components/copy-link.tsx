@@ -5,7 +5,7 @@ import { useState } from "react";
 /** A calculator user's link, to copy or send on WhatsApp. */
 export function CopyLink({ link, name }: { link: string; name: string }) {
   const [copied, setCopied] = useState(false);
-  const message = `Hi ${name}, use this link for the Arthouse curtain calculator. Sign in with the user name and password I gave you:\n${link}`;
+  const message = `Hi ${name}, use this link for the Bill Book curtain calculator. Sign in with the user name and password I gave you:\n${link}`;
   return (
     <div className="space-y-2">
       <div className="truncate rounded-xl bg-soft px-3 py-2.5 text-sm tabular-nums select-all">{link}</div>

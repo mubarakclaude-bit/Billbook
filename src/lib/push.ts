@@ -68,7 +68,7 @@ export async function vapid(endpoint: string, publicKey: string, privateKey: str
   const unsigned = `${part({ typ: "JWT", alg: "ES256" })}.${part({
     aud: new URL(endpoint).origin,
     exp: Math.floor(Date.now() / 1000) + 12 * 3600,
-    sub: "https://arthouse.mubarakclaude.workers.dev",
+    sub: "https://billbook.mubarakclaude.workers.dev",
   })}`;
   const signature = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(unsigned)));
   return `vapid t=${unsigned}.${b64u(signature)}, k=${publicKey}`;

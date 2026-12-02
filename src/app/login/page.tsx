@@ -13,7 +13,7 @@ export default async function LoginPage() {
   if (!pin && !(await hasUser())) redirect("/setup");
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-6 py-10">
-      <Image src="/logo.png" alt="Arthouse" width={1120} height={252} priority className="mx-auto mb-10 h-11 w-auto" />
+      <Image src="/logo.png" alt="Bill Book" width={1120} height={252} priority className="mx-auto mb-10 h-11 w-auto" />
       <h1 className="h1 mb-6 text-center">{pin ? "Enter your PIN" : "Welcome back"}</h1>
       <ActionForm action={loginAction} className="space-y-3">
         {pin ? (

@@ -7,7 +7,7 @@ import { RULES } from "./tips";
 // Insights only ever read the shop's records; nothing here changes an estimate, a bill or an expense.
 // The rules live in this one file so the count on Home and the Insights screen cannot disagree.
 
-export const TIPS_COOKIE = "arthouse_insights";
+export const TIPS_COOKIE = "billbook_insights";
 
 /** Insights and warnings can be switched off in Settings. The choice is kept on the device, so no table changes. */
 export async function tipsOn(): Promise<boolean> {

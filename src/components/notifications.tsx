@@ -13,7 +13,7 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
 
 /**
  * Notifications on this phone: when a calculator user saves, and each morning what is left to collect.
- * On an iPhone they work only once Arthouse is added to the Home Screen and opened from there.
+ * On an iPhone they work only once Bill Book is added to the Home Screen and opened from there.
  */
 function Switch({ on, label, busy, onClick, small }: { on: boolean; label: string; busy?: boolean; onClick: () => void; small?: boolean }) {
   return (
@@ -109,11 +109,11 @@ export function Notifications({ publicKey, off: savedOff }: { publicKey: string;
       </div>
       {state === "iphone-install" && (
         <p className="rounded-xl bg-soft px-3 py-2.5 text-sm">
-          On an iPhone: tap the Share button in Safari, then <strong>Add to Home Screen</strong>. Open Arthouse from the Home Screen and turn this on here.
+          On an iPhone: tap the Share button in Safari, then <strong>Add to Home Screen</strong>. Open Bill Book from the Home Screen and turn this on here.
         </p>
       )}
-      {state === "unsupported" && <p className="text-sm text-muted">This browser cannot show notifications. Use Chrome on Android, or Arthouse added to an iPhone&apos;s Home Screen.</p>}
-      {state === "blocked" && <p className="text-sm text-muted">Notifications are blocked for Arthouse. Allow them in the phone&apos;s settings for this site, then come back.</p>}
+      {state === "unsupported" && <p className="text-sm text-muted">This browser cannot show notifications. Use Chrome on Android, or Bill Book added to an iPhone&apos;s Home Screen.</p>}
+      {state === "blocked" && <p className="text-sm text-muted">Notifications are blocked for Bill Book. Allow them in the phone&apos;s settings for this site, then come back.</p>}
       {state === "on" && (
         <ul className="divide-y divide-line">
           {NOTIFY_KINDS.map(([kind, label, hint]) => (
