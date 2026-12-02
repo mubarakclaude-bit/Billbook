@@ -12,20 +12,8 @@
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
 	},
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "billbook",
-			"database_id": "REPLACE_WITH_NEW_D1_ID",
-			"migrations_dir": "migrations"
-		}
-	],
-	// The public half of the notification key pair; the private half is the secret VAPID_PRIVATE_KEY
+	// DEMO_MODE: made-up data kept in memory, no database, no login. Remove it once a real database is connected.
 	"vars": {
-		"VAPID_PUBLIC_KEY": "BD6tiZs6ii_RuU-Vhn7X2U40wblT2Fj2D5TBwNUxnp7a582nYKL9dlLnB1HzO9D4b9aDHihq2Lcyi56itA2JY4c"
-	},
-	// The morning notification of money to collect: 03:30 UTC is 9:00 in India
-	"triggers": {
-		"crons": ["30 * * * *"]
+		"DEMO_MODE": "1"
 	}
 }

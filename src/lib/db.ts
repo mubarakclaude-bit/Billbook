@@ -1,7 +1,14 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
+import { demoDb } from "./demo-db";
+
+/** True when the app runs on made-up data kept in memory, with no database and no login. */
+export function isDemo(): boolean {
+  return !!(getCloudflareContext().env as { DEMO_MODE?: string }).DEMO_MODE;
+}
+
 export function db(): D1Database {
-  return getCloudflareContext().env.DB;
+  return isDemo() ? demoDb : getCloudflareContext().env.DB;
 }
 
 type Param = string | number | null;

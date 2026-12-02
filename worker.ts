@@ -2,6 +2,10 @@
 // The timer calls the app's own /api/tick with a secret, so all the work happens in the app's code.
 // Built by `opennextjs-cloudflare build` before wrangler bundles this file (left out of tsconfig for that reason)
 import app from "./.open-next/worker.js";
+import initSqlJs from "sql.js/dist/sql-asm.js";
+
+// Demo mode keeps its data in an in-memory SQLite (src/lib/demo-db.ts)
+(globalThis as unknown as { __initSqlJs: unknown }).__initSqlJs = initSqlJs;
 
 type Env = { CRON_SECRET?: string };
 type Ctx = { waitUntil(promise: Promise<unknown>): void };

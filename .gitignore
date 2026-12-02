@@ -51,3 +51,5 @@ next-env.d.ts
 .setup-code.txt
 .vapid-keys.txt
 .DS_Store
+.open-next
+.wrangler

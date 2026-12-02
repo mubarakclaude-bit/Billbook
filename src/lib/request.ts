@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { db } from "./db";
+import { db, isDemo } from "./db";
 import type { Settings } from "./settings";
 
 export const SESSION_COOKIE = "billbook_session";
@@ -18,8 +18,13 @@ export async function sha256(text: string): Promise<string> {
  * across the network, so both are fetched together, once per request.
  */
 export const loadRequest = cache(async (): Promise<{ user: SessionUser | null; settings: Settings | null }> => {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value; // read first: marks the page as per-visitor, never prebuilt
   const d = db();
+  if (isDemo()) {
+    // Demo: nobody logs in; the visitor is always the shop owner
+    const settings = await d.prepare("SELECT * FROM settings WHERE id = 1").first<Settings>();
+    return { user: { id: 1, email: "demo@billbook.app", role: "owner", name: "Demo", link_code: null }, settings };
+  }
   const settingsQuery = d.prepare("SELECT * FROM settings WHERE id = 1");
   if (!token) return { user: null, settings: await settingsQuery.first<Settings>() };
   const [session, settings] = await d.batch([

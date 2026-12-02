@@ -8,101 +8,101 @@ INSERT INTO customers (id, name, place, notes) VALUES
   (6, 'Nisha Residency', 'Kuttippuram', 'Demo'),
   (7, 'Basheer Ahmed', 'Tirur', 'Demo'),
   (8, 'Green Leaf Apartments', 'Guruvayur', 'Demo');
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (1, 1055, 1, '2026-07-10', 'open', 5420000, 5420000);
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (1, 1055, 1, '2026-09-05', 'open', 5420000, 5420000);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (1, 0, 'Motorized Curtain Track', 'Pleat Long Curtain', 60, 'Rft', 74000, 4440000),
   (1, 1, 'Venetian Blinds', '', 70, 'Sq.ft', 14000, 980000);
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (2, 1056, 2, '2026-07-16', 'confirmed', 3189500, 3189500);
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (2, 1056, 2, '2026-09-11', 'confirmed', 3189500, 3189500);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (2, 0, 'Evolix 1.2Nm Curtain Motor', 'Pleat Long Curtain', 2, 'Nos.', 613000, 1226000),
   (2, 1, 'Pleat Curtain', '', 41, 'Ft', 31000, 1271000),
   (2, 2, 'Roller Blinds Blackout', '', 57, 'Sq.ft', 9500, 541500),
   (2, 3, '2 Channel Remote', '', 1, 'Nos.', 151000, 151000);
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (1, 2, '2026-07-19', 1600000, 'Bank transfer');
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (3, 1057, 3, '2026-07-21', 'confirmed', 2203500, 2203500);
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (1, 2, '2026-09-14', 1600000, 'Bank transfer');
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (3, 1057, 3, '2026-09-16', 'confirmed', 2203500, 2203500);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (3, 0, 'Roman Stitchless', '', 60, 'Sq.ft', 13000, 780000),
   (3, 1, 'Roller Blinds Blackout', '', 57, 'Sq.ft', 9500, 541500),
   (3, 2, 'Venetian Blinds', '', 63, 'Sq.ft', 14000, 882000);
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (2, 3, '2026-07-24', 1100000, 'Bank transfer');
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (3, 3, '2026-08-13', 1103500, 'Bank transfer');
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (4, 1058, 4, '2026-07-27', 'open', 4144000, 4144000);
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (2, 3, '2026-09-19', 1100000, 'Bank transfer');
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (3, 3, '2026-10-09', 1103500, 'Bank transfer');
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (4, 1058, 4, '2026-09-22', 'open', 4144000, 4144000);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (4, 0, 'Pleat Curtain', '', 106.5, 'Ft', 31000, 3301500),
   (4, 1, '2 Channel Remote', '', 3, 'Nos.', 151000, 453000),
   (4, 2, 'Roller Blinds Blackout', '', 41, 'Sq.ft', 9500, 389500);
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (5, 1059, 5, '2026-08-02', 'open', 4283000, 4283000);
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (5, 1059, 5, '2026-09-28', 'open', 4283000, 4283000);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (5, 0, 'Motorized Curtain Track', 'Pleat Long Curtain', 34, 'Rft', 74000, 2516000),
   (5, 1, 'Venetian Blinds', '', 44.5, 'Sq.ft', 14000, 623000),
   (5, 2, 'Roman Stitchless', '', 88, 'Sq.ft', 13000, 1144000);
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (6, 1060, 6, '2026-08-08', 'confirmed', 5300750, 5300750);
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (6, 1060, 6, '2026-10-04', 'confirmed', 5300750, 5300750);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (6, 0, 'Evolix 1.2Nm Curtain Motor', 'Pleat Long Curtain', 3, 'Nos.', 613000, 1839000),
   (6, 1, 'Installation Charges', '', 4, 'Nos.', 100000, 400000),
   (6, 2, '2 Channel Remote', '', 2, 'Nos.', 151000, 302000),
   (6, 3, 'Cloth: KVT Best of Dimout', '', 85, 'Mtr', 28500, 2422500),
   (6, 4, 'Roller Blinds Blackout', '', 35.5, 'Sq.ft', 9500, 337250);
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (4, 6, '2026-08-10', 2700000, 'UPI');
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (7, 1061, 7, '2026-08-13', 'confirmed', 1899500, 1899500);
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (4, 6, '2026-10-06', 2700000, 'UPI');
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (7, 1061, 7, '2026-10-09', 'confirmed', 1899500, 1899500);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (7, 0, 'Roller Blinds Blackout', '', 99, 'Sq.ft', 9500, 940500),
   (7, 1, 'Venetian Blinds', '', 68.5, 'Sq.ft', 14000, 959000);
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (5, 7, '2026-08-17', 900000, 'Cash');
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (8, 1062, 8, '2026-08-19', 'confirmed', 5837000, 5837000);
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (5, 7, '2026-10-13', 900000, 'Cash');
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (8, 1062, 8, '2026-10-15', 'confirmed', 5837000, 5837000);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (8, 0, 'Venetian Blinds', '', 42.5, 'Sq.ft', 14000, 595000),
   (8, 1, 'Motorized Curtain Track', 'Pleat Long Curtain', 58.5, 'Rft', 74000, 4329000),
   (8, 2, 'Evolix 1.2Nm Curtain Motor', 'Pleat Long Curtain', 1, 'Nos.', 613000, 613000),
   (8, 3, 'Installation Charges', '', 3, 'Nos.', 100000, 300000);
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (6, 8, '2026-08-22', 2900000, 'UPI');
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (9, 1063, 1, '2026-08-25', 'confirmed', 4267000, 4267000);
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (6, 8, '2026-10-18', 2900000, 'UPI');
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (9, 1063, 1, '2026-10-21', 'confirmed', 4267000, 4267000);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (9, 0, 'Roller Blinds Blackout', '', 58, 'Sq.ft', 9500, 551000),
   (9, 1, 'Venetian Blinds', '', 54, 'Sq.ft', 14000, 756000),
   (9, 2, 'Roman Stitchless', '', 88.5, 'Sq.ft', 13000, 1150500),
   (9, 3, '2 Channel Remote', '', 1, 'Nos.', 151000, 151000),
   (9, 4, 'Pleat Curtain', '', 53.5, 'Ft', 31000, 1658500);
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (7, 9, '2026-08-29', 2100000, 'UPI');
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (8, 9, '2026-09-16', 2167000, 'Cash');
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (10, 1064, 2, '2026-08-31', 'open', 6914750, 6914750);
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (7, 9, '2026-10-25', 2100000, 'UPI');
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (8, 9, '2026-11-12', 2167000, 'Cash');
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (10, 1064, 2, '2026-10-27', 'open', 6914750, 6914750);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (10, 0, 'Pleat Curtain', '', 75.5, 'Ft', 31000, 2340500),
   (10, 1, 'Cloth: KVT Best of Dimout', '', 160.5, 'Mtr', 28500, 4574250);
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (11, 1065, 3, '2026-09-05', 'open', 3059000, 3059000);
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (11, 1065, 3, '2026-11-01', 'open', 3059000, 3059000);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (11, 0, 'Motorized Curtain Track', 'Pleat Long Curtain', 21.5, 'Rft', 74000, 1591000),
   (11, 1, 'Installation Charges', '', 10, 'Nos.', 100000, 1000000),
   (11, 2, 'Roman Stitchless', '', 36, 'Sq.ft', 13000, 468000);
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (12, 1066, 4, '2026-09-11', 'confirmed', 5615750, 5615750);
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (12, 1066, 4, '2026-11-07', 'confirmed', 5615750, 5615750);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (12, 0, 'Evolix 1.2Nm Curtain Motor', 'Pleat Long Curtain', 3, 'Nos.', 613000, 1839000),
   (12, 1, 'Cloth: KVT Best of Dimout', '', 98, 'Mtr', 28500, 2793000),
   (12, 2, 'Roller Blinds Blackout', '', 50.5, 'Sq.ft', 9500, 479750),
   (12, 3, 'Venetian Blinds', '', 36, 'Sq.ft', 14000, 504000);
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (9, 12, '2026-09-13', 2800000, 'Cash');
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (13, 1067, 5, '2026-09-17', 'confirmed', 6425000, 6425000);
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (9, 12, '2026-11-09', 2800000, 'Cash');
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (13, 1067, 5, '2026-11-13', 'confirmed', 6425000, 6425000);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (13, 0, 'Pleat Curtain', '', 44, 'Ft', 31000, 1364000),
   (13, 1, 'Roman Stitchless', '', 83, 'Sq.ft', 13000, 1079000),
   (13, 2, 'Motorized Curtain Track', 'Pleat Long Curtain', 43, 'Rft', 74000, 3182000),
   (13, 3, 'Installation Charges', '', 8, 'Nos.', 100000, 800000);
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (10, 13, '2026-09-21', 3200000, 'Cash');
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (14, 1068, 6, '2026-09-23', 'confirmed', 2336000, 2336000);
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (10, 13, '2026-11-17', 3200000, 'Cash');
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (14, 1068, 6, '2026-11-19', 'confirmed', 2336000, 2336000);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (14, 0, 'Venetian Blinds', '', 63.5, 'Sq.ft', 14000, 889000),
   (14, 1, 'Installation Charges', '', 4, 'Nos.', 100000, 400000),
   (14, 2, 'Roller Blinds Blackout', '', 37, 'Sq.ft', 9500, 351500),
   (14, 3, 'Roman Stitchless', '', 53.5, 'Sq.ft', 13000, 695500);
-INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (11, 14, '2026-09-26', 1200000, 'UPI');
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (15, 1069, 7, '2026-09-28', 'open', 2692500, 2692500);
+INSERT INTO bills (seq, estimate_id, bill_date, amount, method) VALUES (11, 14, '2026-11-22', 1200000, 'UPI');
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (15, 1069, 7, '2026-11-24', 'open', 2692500, 2692500);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (15, 0, '2 Channel Remote', '', 1, 'Nos.', 151000, 151000),
   (15, 1, 'Roller Blinds Blackout', '', 46, 'Sq.ft', 9500, 437000),
   (15, 2, 'Venetian Blinds', '', 27, 'Sq.ft', 14000, 378000),
   (15, 3, 'Evolix 1.2Nm Curtain Motor', 'Pleat Long Curtain', 2, 'Nos.', 613000, 1226000),
   (15, 4, 'Roman Stitchless', '', 38.5, 'Sq.ft', 13000, 500500);
-INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (16, 1070, 8, '2026-10-04', 'open', 6333500, 6333500);
+INSERT INTO estimates (id, seq, customer_id, est_date, status, subtotal, total) VALUES (16, 1070, 8, '2026-11-30', 'open', 6333500, 6333500);
 INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES
   (16, 0, 'Motorized Curtain Track', 'Pleat Long Curtain', 56.5, 'Rft', 74000, 4181000),
   (16, 1, 'Roller Blinds Blackout', '', 37, 'Sq.ft', 9500, 351500),
@@ -110,16 +110,16 @@ INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit,
   (16, 3, 'Venetian Blinds', '', 42, 'Sq.ft', 14000, 588000),
   (16, 4, 'Installation Charges', '', 6, 'Nos.', 100000, 600000);
 INSERT INTO expenses (exp_date, category, amount) VALUES
-  ('2026-07-13', 'Rent', 800000),
-  ('2026-07-22', 'Wages', 934000),
-  ('2026-07-29', 'Transport', 205100),
-  ('2026-08-04', 'Rent', 800000),
-  ('2026-08-10', 'Transport', 233900),
-  ('2026-08-16', 'Rent', 800000),
-  ('2026-08-25', 'Rent', 800000),
-  ('2026-09-01', 'Wages', 1263000),
-  ('2026-09-10', 'Transport', 197500),
-  ('2026-09-17', 'Fabric', 1317600),
-  ('2026-09-24', 'Rent', 800000),
-  ('2026-09-29', 'Rent', 800000),
-  ('2026-10-05', 'Rent', 800000);
+  ('2026-09-08', 'Rent', 800000),
+  ('2026-09-17', 'Wages', 934000),
+  ('2026-09-24', 'Transport', 205100),
+  ('2026-09-30', 'Rent', 800000),
+  ('2026-10-06', 'Transport', 233900),
+  ('2026-10-12', 'Rent', 800000),
+  ('2026-10-21', 'Rent', 800000),
+  ('2026-10-28', 'Wages', 1263000),
+  ('2026-11-06', 'Transport', 197500),
+  ('2026-11-13', 'Fabric', 1317600),
+  ('2026-11-20', 'Rent', 800000),
+  ('2026-11-25', 'Rent', 800000),
+  ('2026-12-01', 'Rent', 800000);

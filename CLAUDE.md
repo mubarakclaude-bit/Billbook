@@ -1,5 +1,7 @@
 # Bill Book
 
+> **Current state (2026-12-02): demo mode.** `DEMO_MODE` is set in `wrangler.jsonc`: no database, no login, made-up data kept in memory (`src/lib/demo-db.ts`, seed built by `node demo/build-seed.mjs`). Changes vanish on restart. This project is fully separate from the older Arthouse project; the notes below were copied from it and describe its history, not this project's live site. To go real: create a D1 database in the new Cloudflare account, add `d1_databases` back to `wrangler.jsonc`, remove `DEMO_MODE`.
+
 Billing and account-keeping app for a single curtain shop. "Bill Book" is the shop's brand name; use it as the app name and on bills.
 
 ## Who this is for
