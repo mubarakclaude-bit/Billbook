@@ -1,0 +1,31 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// worker.ts wraps the app's own worker (.open-next/worker.js) to add the morning notification
+	"main": "worker.ts",
+	"name": "arthouse",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	// Runs the app next to the database. Visitors in India are often routed through Europe, and without this
+	// every database call from there to the database in Asia added a long round trip.
+	"placement": { "mode": "smart" },
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "arthouse",
+			"database_id": "190cda95-da34-455f-80c0-8adb19ea8541",
+			"migrations_dir": "migrations"
+		}
+	],
+	// The public half of the notification key pair; the private half is the secret VAPID_PRIVATE_KEY
+	"vars": {
+		"VAPID_PUBLIC_KEY": "BD6tiZs6ii_RuU-Vhn7X2U40wblT2Fj2D5TBwNUxnp7a582nYKL9dlLnB1HzO9D4b9aDHihq2Lcyi56itA2JY4c"
+	},
+	// The morning notification of money to collect: 03:30 UTC is 9:00 in India
+	"triggers": {
+		"crons": ["30 * * * *"]
+	}
+}

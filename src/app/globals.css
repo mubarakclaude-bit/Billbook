@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/*
+  Colour system. Each colour has one job, so a colour always means the same thing:
+    brand   the one main action on a screen, and the selected tab. Nothing else.
+    wait    money still to collect; needs his attention
+    good    money received; done
+    ink / muted   text and everything neutral
+  About 60% of any screen is the grey canvas, 30% white cards and dark text, 10% colour.
+  Every text colour below passes WCAG AA (4.5:1) on the surface it is used on.
+*/
+@theme inline {
+  /* Apple devices use their own San Francisco; everything else gets Inter, which is drawn to match it */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-app), system-ui, "Segoe UI", Roboto, sans-serif;
+  /* A little deeper than the logo red, so white text on it is readable (4.8:1) */
+  --color-brand: #d7323a;
+  --color-brand-dark: #b3202a;
+  --color-blush: #fdecec;
+  --color-ink: #1c1c1e;
+  --color-muted: #636366;
+  --color-line: #e0e0e6;
+  --color-soft: #ededf2;
+  --color-canvas: #f2f2f7;
+  --color-good: #1f7a36;
+  --color-good-soft: #e7f6eb;
+  --color-wait: #a84a00;
+  --color-wait-soft: #fff1e0;
+}
+
+/* Type scale, after Apple's text styles: caption 12, subhead 15, body 17, title 20 / 22 / 28, large title 34 */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5625rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 2.5625rem;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 3rem;
+}
+
+body {
+  @apply bg-canvas text-base text-ink;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keyboard users can always see which control they are on. In the base layer, so a control that
+   draws its own focus style (text boxes, the bill amount) can switch this one off. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgba(27,24,23,0.04)];
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+  .input {
+    @apply min-h-12 w-full rounded-2xl border border-[#d1d1d6] bg-white px-4 py-3 text-base text-ink outline-none transition placeholder:text-[#8e8e93] focus:border-ink focus:ring-1 focus:ring-ink;
+  }
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-ink bg-white px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-ink transition hover:bg-soft disabled:cursor-default disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+  }
+  .btn-quiet {
+    @apply border-line font-medium;
+  }
+  .btn-danger {
+    @apply border-line font-medium text-brand-dark;
+  }
+  .chip {
+    @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-transparent bg-white px-4 py-2 text-sm font-medium whitespace-nowrap text-ink transition hover:border-ink;
+  }
+  .link {
+    @apply cursor-pointer font-semibold text-ink underline underline-offset-2;
+  }
+  .row {
+    @apply flex items-center justify-between gap-4 border-b border-line py-4 transition last:border-0 hover:bg-soft;
+  }
+  .num {
+    @apply text-right tabular-nums whitespace-nowrap;
+  }
+  .badge {
+    @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .h1 {
+    @apply text-3xl font-bold tracking-[-0.02em] sm:text-4xl;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.14em] text-muted uppercase;
+  }
+  /* A row that scrolls sideways (filter chips, button rows) without showing a scrollbar */
+  .scroll-row {
+    @apply flex gap-2 overflow-x-auto;
+    scrollbar-width: none;
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+  /* Round tinted holder for an icon, as in the activity list and the tiles */
+  .icon-chip {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-soft text-ink;
+  }
+  /* A thin track with a filled part, for how much of a job has been paid */
+  .meter {
+    @apply h-1.5 overflow-hidden rounded-full bg-soft;
+  }
+  .meter > span {
+    @apply block h-full rounded-full bg-good;
+  }
+  .h2 {
+    @apply text-lg font-bold tracking-tight;
+  }
+}
+
+/* The line shown at the very top while the next screen loads */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-brand) 20%, transparent);
+}
+.nav-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--color-brand);
+  animation: nav-progress 0.9s ease-in-out infinite;
+}
+@keyframes nav-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media print {
+  /* No page margin leaves no room for the browser's own date and web address; the sheet brings its own */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body {
+    background: white;
+    padding: 14mm;
+  }
+  .card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  tr,
+  footer,
+  .keep-together {
+    break-inside: avoid;
+  }
+}
