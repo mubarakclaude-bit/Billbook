@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { logoutAction } from "@/lib/actions";
+import { logoutAction, setPhotosAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { runAlerts } from "@/lib/alerts";
+import { photosOn } from "@/lib/photos";
 import { PushToggle } from "@/components/notifications";
 
 const links = [
@@ -16,6 +17,7 @@ const links = [
 
 export default async function MorePage() {
   const user = await requireUser();
+  const photos = await photosOn();
   const env = getCloudflareContext().env as unknown as Parameters<typeof runAlerts>[0];
   const { messages } = await runAlerts(env, { inbox: true });
   return (
@@ -46,6 +48,21 @@ export default async function MorePage() {
             <span className="text-xl text-muted">›</span>
           </span>
         </Link>
+      </section>
+      <section className="space-y-2">
+        <h2 className="h2">Features</h2>
+        <form action={setPhotosAction}>
+          <input type="hidden" name="on" value={photos ? "" : "1"} />
+          <button className="card flex w-full cursor-pointer items-center justify-between gap-3 text-left" role="switch" aria-checked={photos}>
+            <span>
+              <span className="block font-semibold">Product photos</span>
+              <span className="block text-sm text-muted">{photos ? "On: add photos to products and see them in estimates" : "Off: photos are hidden everywhere"}</span>
+            </span>
+            <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${photos ? "bg-brand" : "bg-[#c7c7cc]"}`} aria-hidden>
+              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${photos ? "left-7" : "left-1"}`} />
+            </span>
+          </button>
+        </form>
       </section>
       <form action={logoutAction}>
         <button className="btn btn-quiet w-full">Log out</button>

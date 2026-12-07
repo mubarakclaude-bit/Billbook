@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/forms";
+import { photosOn } from "@/lib/photos";
 import { Photo, PhotoBlank, PhotoField } from "@/components/photo";
 import { removeItemAction, saveItemAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
@@ -51,7 +52,7 @@ function Fields({ category, item, currency }: { category: Category; item?: Item;
 
 export default async function ItemsPage({ searchParams }: { searchParams: Promise<{ show?: string; q?: string }> }) {
   await requireUser();
-  const s = await getSettings();
+  const [s, photos] = await Promise.all([getSettings(), photosOn()]);
   const { show, q = "" } = await searchParams;
   const m = matchSql(hay("name", "note", "category", "unit"), q, 2);
   const tab = TABS.find((t) => t.key === show) ?? TABS[0];
@@ -90,7 +91,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
             <summary className="cursor-pointer font-semibold text-brand">+ {tab.add}</summary>
             <ActionForm action={saveItemAction} className="mt-4 grid grid-cols-2 gap-3">
               <Fields category={tab.key} currency={s.currency} />
-              <p className="col-span-2 text-xs text-muted">You can add a photo once it is saved: open it in the list below.</p>
+              {photos && <p className="col-span-2 text-xs text-muted">You can add a photo once it is saved: open it in the list below.</p>}
               <div className="col-span-2"><Submit>{tab.add}</Submit></div>
             </ActionForm>
           </details>
@@ -103,7 +104,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
         {items.map((item) => (
           <details key={item.id} className="border-b border-line">
             <summary className="flex cursor-pointer list-none items-center gap-3 py-3">
-              {item.photo_v > 0 ? <Photo id={item.id} v={item.photo_v} alt="" className="w-14 shrink-0" /> : <PhotoBlank className="w-14 shrink-0" />}
+              {photos && (item.photo_v > 0 ? <Photo id={item.id} v={item.photo_v} alt="" className="w-14 shrink-0" /> : <PhotoBlank className="w-14 shrink-0" />)}
               <div className="min-w-0 flex-1">
                 <div className="truncate font-semibold">{item.name}</div>
                 <div className="text-sm text-muted">
@@ -118,7 +119,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
             <div className="pb-5">
               <ActionForm action={saveItemAction} className="grid grid-cols-2 gap-3">
                 <input type="hidden" name="id" value={item.id} />
-                <PhotoField id={item.id} v={item.photo_v} name={item.name} />
+                {photos && <PhotoField id={item.id} v={item.photo_v} name={item.name} />}
                 <Fields category={item.category} item={item} currency={s.currency} />
                 <div className="col-span-2"><Submit>Save</Submit></div>
               </ActionForm>

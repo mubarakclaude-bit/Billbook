@@ -2,7 +2,14 @@
 // about 100 KB of JPEG. Real mode keeps it in the database (table item_photos); demo mode, which has no database,
 // keeps it in the free KV store. Both are read and written only here.
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { cookies } from "next/headers";
 import { first, isDemo, run } from "./db";
+
+/** The photo feature is switched on or off per device in More (cookie, on unless set to "off"). */
+export const PHOTOS_COOKIE = "curtaindesk_photos";
+export async function photosOn(): Promise<boolean> {
+  return (await cookies()).get(PHOTOS_COOKIE)?.value !== "off";
+}
 
 type Kv = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void>; delete(key: string): Promise<void> };
 

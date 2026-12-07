@@ -1,6 +1,6 @@
 "use client";
 
-import { Photo, PhotoThumb } from "@/components/photo";
+import { Photo, PhotoField, PhotoThumb } from "@/components/photo";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -18,6 +18,8 @@ type Draft = { customer: Who; date: string; lines: Line[]; discount: string; not
 export type EditorProps = {
   customers: Customer[];
   items: Item[];
+  /** False when the photo feature is switched off in More */
+  photos?: boolean;
   shop: { currency: string; taxName: string };
   /** What a usual estimate comes to, in paise; 0 or missing switches the warnings off */
   usual?: number;
@@ -63,6 +65,8 @@ function ItemSheet({
   custom,
   currency,
   usual,
+  product,
+  onPhoto,
   onSave,
   onRemove,
   onClose,
@@ -74,6 +78,9 @@ function ItemSheet({
   currency: string;
   /** The price on the product list for this item, when warnings are on */
   usual?: number;
+  /** The product this line was picked from, so its photo can be changed right here */
+  product?: Item;
+  onPhoto: (id: number, v: number) => void;
   onSave: (line: Line) => void;
   onRemove: () => void;
   onClose: () => void;
@@ -156,6 +163,12 @@ function ItemSheet({
           )}
         </div>
 
+        {product && !details && (
+          <div className="mt-3">
+            <PhotoField id={product.id} v={product.photo_v} name={product.name} className="" onChange={(v) => onPhoto(product.id, v)} />
+          </div>
+        )}
+
         {details && (
           <div className="mt-3 grid grid-cols-2 gap-2">
             <label className="col-span-2">
@@ -182,7 +195,10 @@ function ItemSheet({
   );
 }
 
-function Editor({ customers, items, shop, usual = 0, tips = false, initial }: EditorProps) {
+function Editor({ customers, items: listed, photos = true, shop, usual = 0, tips = false, initial }: EditorProps) {
+  // A photo added or changed here shows at once; the list from the server catches up on the next load
+  const [photoNow, setPhotoNow] = useState<Record<number, number>>({});
+  const items = listed.map((item) => (item.id in photoNow ? { ...item, photo_v: photoNow[item.id] } : item));
   // Only a brand-new, empty estimate picks up a draft; an edit, or lines sent by the calculator, start as given
   const [draft] = useState(() => (initial.id || initial.lines.length || initial.customer.name ? null : loadDraft()));
   const [restored, setRestored] = useState(Boolean(draft));
@@ -491,6 +507,8 @@ function Editor({ customers, items, shop, usual = 0, tips = false, initial }: Ed
           isNew={sheet.isNew}
           custom={sheet.custom}
           currency={shop.currency}
+          product={photos && !sheet.custom ? items.find((item) => item.name === sheet.line.description) : undefined}
+          onPhoto={(id, v) => setPhotoNow((now) => ({ ...now, [id]: v }))}
           usual={tips ? items.find((item) => item.name.toLowerCase() === sheet.line.description.trim().toLowerCase())?.rate : undefined}
           onClose={() => setSheet(null)}
           onRemove={() => {

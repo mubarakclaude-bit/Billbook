@@ -29,7 +29,7 @@ import { parseMoney, rs, toMinor } from "./money";
 import { readRules } from "./curtain-calc";
 import { notifyOwner, sendToOwner, type PushMessage } from "./push";
 import type { NotifyKind } from "./notify-kinds";
-import { deletePhoto, looksLikeJpeg, MAX_PHOTO_BYTES, writePhoto } from "./photos";
+import { deletePhoto, looksLikeJpeg, MAX_PHOTO_BYTES, PHOTOS_COOKIE, writePhoto } from "./photos";
 import type { Settings } from "./settings";
 import { kindOn, NOTIFY_KINDS } from "./alerts";
 import { getSettings } from "./settings";
@@ -219,6 +219,14 @@ export async function saveSettingsAction(_: FormState, form: FormData): Promise<
 }
 
 /** Insights and warnings on or off. Kept on the device, so switching it changes nothing in the shop's records. */
+export async function setPhotosAction(form: FormData) {
+  await requireUser();
+  const jar = await cookies();
+  if (form.get("on")) jar.delete(PHOTOS_COOKIE);
+  else jar.set(PHOTOS_COOKIE, "off", { path: "/", maxAge: 400 * 86_400, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+  revalidatePath("/", "layout");
+}
+
 export async function setTipsAction(form: FormData) {
   await requireUser();
   const jar = await cookies();

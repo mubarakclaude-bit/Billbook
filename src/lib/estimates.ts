@@ -1,3 +1,4 @@
+import { photosOn } from "./photos";
 import { all, db, first } from "./db";
 import { tipsOn, usualEstimate } from "./insights";
 
@@ -42,7 +43,12 @@ export function getEstimate(id: number) {
   return first<Estimate>("SELECT * FROM estimates WHERE id = ?", id);
 }
 
-export function getLines(estimateId: number) {
+export async function getLines(estimateId: number) {
+  const [on, lines] = await Promise.all([photosOn(), getLinesWithPhotos(estimateId)]);
+  return on ? lines : lines.map((line) => ({ ...line, photo_id: null, photo_v: null }));
+}
+
+function getLinesWithPhotos(estimateId: number) {
   return all<EstimateLine>(
     `SELECT l.description, l.note, l.qty, l.unit, l.rate, l.amount, i.id AS photo_id, i.photo_v AS photo_v
      FROM estimate_lines l
@@ -66,13 +72,13 @@ export function getCustomerOf(estimateId: number) {
 
 /** The customers and products the estimate editor offers as suggestions, and what its warnings compare against. */
 export async function editorLists() {
-  const tips = await tipsOn();
+  const [tips, photos] = await Promise.all([tipsOn(), photosOn()]);
   const [customers, items, usual] = await Promise.all([
     all<Customer>("SELECT id, name, place, phone FROM customers ORDER BY id DESC LIMIT 3000"),
     all<Item>("SELECT id, name, note, unit, rate, category, needs_cloth, photo_v FROM items WHERE active = 1 ORDER BY position, id"),
     tips ? usualEstimate(db()) : null,
   ]);
-  return { customers, items, tips, usual: usual?.v ?? 0 };
+  return { customers, items: photos ? items : items.map((item) => ({ ...item, photo_v: 0 })), photos, tips, usual: usual?.v ?? 0 };
 }
 
 /** WhatsApp needs the country code; a plain 10-digit number is taken as Indian. */

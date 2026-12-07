@@ -77,7 +77,7 @@ async function prepare(file: File): Promise<Blob> {
 }
 
 /** Adds, changes or removes a product's photo, from the phone's gallery or camera. */
-export function PhotoField({ id, v: start, name }: { id: number; v: number; name: string }) {
+export function PhotoField({ id, v: start, name, onChange, className = "col-span-2" }: { id: number; v: number; name: string; onChange?: (v: number) => void; className?: string }) {
   const [v, setV] = useState(start);
   const [error, setError] = useState("");
   const [busy, run] = useTransition();
@@ -94,7 +94,7 @@ export function PhotoField({ id, v: start, name }: { id: number; v: number; name
         form.set("photo", await prepare(file), "photo.jpg");
         const result = await savePhotoAction(form);
         if (result.error) setError(result.error);
-        else if (result.v) setV(result.v);
+        else if (result.v) { setV(result.v); onChange?.(result.v); }
       } catch {
         setError("Could not use that photo. Try another one.");
       }
@@ -102,7 +102,7 @@ export function PhotoField({ id, v: start, name }: { id: number; v: number; name
   }
 
   return (
-    <div className="col-span-2 space-y-2">
+    <div className={`space-y-2 ${className}`}>
       <span className="label">Photo</span>
       <div className="flex items-end gap-4">
         <button type="button" className="w-44 shrink-0 cursor-pointer overflow-hidden rounded-xl text-left" disabled={busy} onClick={() => input.current?.click()} aria-label={has ? "Change photo" : "Add photo"}>
@@ -113,7 +113,7 @@ export function PhotoField({ id, v: start, name }: { id: number; v: number; name
             {busy ? "Saving…" : has ? "Change photo" : "Add photo"}
           </button>
           {has && !busy && (
-            <button type="button" className="link block text-muted" onClick={() => run(async () => { await removePhotoAction(id); setV(-v); })}>
+            <button type="button" className="link block text-muted" onClick={() => run(async () => { await removePhotoAction(id); setV(-v); onChange?.(-v); })}>
               Remove photo
             </button>
           )}
