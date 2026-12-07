@@ -10,7 +10,7 @@ execFileSync("node", [new URL("demo/make-demo-data.mjs", root).pathname]);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
 const parts = readdirSync(new URL("migrations/", root)).sort().map((f) => read(`migrations/${f}`));
 parts.push("INSERT INTO users (id, email, password_hash, salt, iterations) VALUES (1, 'demo@curtaindesk.app', 'demo', 'demo', 1);");
-for (const f of ["demo-data.sql", "demo-expenses.sql", "demo-stock.sql", "demo-calculations.sql"]) parts.push(read(`demo/${f}`));
+for (const f of ["demo-data.sql", "demo-expenses.sql", "demo-stock.sql", "demo-calculations.sql", "demo-photos.sql"]) parts.push(read(`demo/${f}`));
 
 const initSqlJs = createRequire(import.meta.url)("sql.js");
 const SQL = await initSqlJs();

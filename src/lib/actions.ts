@@ -29,6 +29,7 @@ import { parseMoney, rs, toMinor } from "./money";
 import { readRules } from "./curtain-calc";
 import { notifyOwner, sendToOwner, type PushMessage } from "./push";
 import type { NotifyKind } from "./notify-kinds";
+import { deletePhoto, looksLikeJpeg, MAX_PHOTO_BYTES, writePhoto } from "./photos";
 import type { Settings } from "./settings";
 import { kindOn, NOTIFY_KINDS } from "./alerts";
 import { getSettings } from "./settings";
@@ -294,6 +295,32 @@ export async function removeItemAction(form: FormData) {
   // Hidden, not deleted, so old estimates that used it are unaffected
   await run("UPDATE items SET active = 0 WHERE id = ?", id(form));
   revalidatePath("/items");
+}
+
+/** Saves a product's photo. The phone has already cropped it to 4:3 and shrunk it; this checks it is a small JPEG. */
+export async function savePhotoAction(form: FormData): Promise<{ ok?: true; error?: string; v?: number }> {
+  await requireUser();
+  const itemId = id(form);
+  const file = form.get("photo");
+  if (!itemId || !(file instanceof File)) return { error: "Choose a photo." };
+  if (file.size > MAX_PHOTO_BYTES) return { error: "That photo is too big. Try another one." };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!looksLikeJpeg(bytes)) return { error: "That is not a photo this app can use." };
+  if (!(await first("SELECT 1 FROM items WHERE id = ?", itemId))) return { error: "That product no longer exists." };
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  await writePhoto(itemId, btoa(text));
+  await run("UPDATE items SET photo_v = ABS(photo_v) + 1 WHERE id = ?", itemId);
+  revalidatePath("/items");
+  return { ok: true, v: (await first<{ photo_v: number }>("SELECT photo_v FROM items WHERE id = ?", itemId))?.photo_v ?? 1 };
+}
+
+export async function removePhotoAction(itemId: number): Promise<{ ok?: true; error?: string }> {
+  await requireUser();
+  await deletePhoto(Number(itemId));
+  await run("UPDATE items SET photo_v = -ABS(photo_v) WHERE id = ?", Number(itemId));
+  revalidatePath("/items");
+  return { ok: true };
 }
 
 // ---------- Estimates ----------

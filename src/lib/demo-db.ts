@@ -26,8 +26,8 @@ async function open(): Promise<SqlDb> {
 }
 
 type Kv = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
-type State = { subs: [number, string, string, string][]; notices: [string, string][]; off: string };
-const KEPT = /\b(push_subs|notices)\b|UPDATE settings SET notify_off/i;
+type State = { subs: [number, string, string, string][]; notices: [string, string][]; off: string; photos?: [number, number][] };
+const KEPT = /\b(push_subs|notices)\b|UPDATE settings SET notify_off|UPDATE items SET photo_v/i;
 
 function kv(): Kv | undefined {
   try {
@@ -53,6 +53,7 @@ async function loadState(d: SqlDb) {
     d.run("INSERT OR IGNORE INTO push_subs (user_id, endpoint, p256dh, auth) VALUES (?, ?, ?, ?)", [user, endpoint, p256dh, auth]);
   for (const [key, at] of state.notices ?? []) d.run("INSERT OR IGNORE INTO notices (key, sent_at) VALUES (?, ?)", [key, at]);
   d.run("UPDATE settings SET notify_off = ? WHERE id = 1", [state.off ?? ""]);
+  for (const [item, v] of state.photos ?? []) d.run("UPDATE items SET photo_v = ? WHERE id = ?", [v, item]);
 }
 
 async function saveState(d: SqlDb) {
@@ -63,6 +64,7 @@ async function saveState(d: SqlDb) {
     subs: rows(d, "SELECT user_id, endpoint, p256dh, auth FROM push_subs"),
     notices: rows(d, "SELECT key, sent_at FROM notices"),
     off,
+    photos: rows(d, "SELECT id, photo_v FROM items WHERE photo_v <> 0"),
   };
   await store.put("state", JSON.stringify(state));
 }

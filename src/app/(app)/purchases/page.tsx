@@ -1,3 +1,5 @@
+import { SearchBox } from "@/components/search-box";
+import { hay, matchSql } from "@/lib/search";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { Submit } from "@/components/forms";
@@ -14,7 +16,7 @@ import { getSettings } from "@/lib/settings";
 
 type Purchase = { id: number; exp_date: string; category: string; description: string; amount: number; qty: number | null; unit: string; unit_price: number };
 
-export default async function PurchasesPage({ searchParams }: { searchParams: Promise<{ name?: string; period?: string; at?: string; from?: string; to?: string }> }) {
+export default async function PurchasesPage({ searchParams }: { searchParams: Promise<{ name?: string; find?: string; period?: string; at?: string; from?: string; to?: string }> }) {
   await requireUser();
   const s = await getSettings();
   const query = await searchParams;
@@ -22,8 +24,10 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
   // The list under the form: the latest purchases, or those of a week, a month, a year or his own dates
   const range = readPeriod(query, now, "all");
   const WHERE = "kind = 'purchase' AND (?1 = '' OR exp_date >= ?1) AND (?2 = '' OR exp_date <= ?2)";
+  const find = query.find ?? "";
+  const m = matchSql(hay("description", "category", "unit", "CAST(amount / 100 AS TEXT)"), find, 3);
   const [recent, sum, names, cloths] = await Promise.all([
-    all<Purchase>(`SELECT id, exp_date, category, description, amount, qty, unit, unit_price FROM expenses WHERE ${WHERE} ORDER BY exp_date DESC, id DESC LIMIT 60`, range.from, range.to),
+    all<Purchase>(`SELECT id, exp_date, category, description, amount, qty, unit, unit_price FROM expenses WHERE ${WHERE} AND ${m.sql} ORDER BY exp_date DESC, id DESC LIMIT 60`, range.from, range.to, ...m.params),
     first<{ v: number; n: number }>(`SELECT COALESCE(SUM(amount), 0) AS v, COUNT(*) AS n FROM expenses WHERE ${WHERE}`, range.from, range.to),
     // Each name bought before, with the price, unit and kind from the last time
     all<{ name: string; price: number; unit: string; category: string }>(
@@ -54,7 +58,8 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
           <h2 className="h2">{range.period === "all" ? "Recent purchases" : "Purchases"}</h2>
           <Link href="/expenses" className="text-sm font-medium text-muted">All money out</Link>
         </div>
-        <PeriodBar range={range} path="/purchases" today={now} hash="#list" />
+        <SearchBox placeholder="Search purchases" param="find" />
+        <PeriodBar range={range} path="/purchases" today={now} hash="#list" keep={{ find }} />
         {range.period !== "all" && (sum?.n ?? 0) > 0 && (
           <p className="text-sm text-muted">
             <span className="font-semibold text-ink tabular-nums">{money(sum?.v ?? 0)}</span> on {sum?.n} purchase{sum?.n === 1 ? "" : "s"} · {range.label}

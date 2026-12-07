@@ -1,5 +1,6 @@
 "use client";
 
+import { Photo, PhotoThumb } from "@/components/photo";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -344,17 +345,23 @@ function Editor({ customers, items, shop, usual = 0, tips = false, initial }: Ed
       <section>
         <div className="label">Items{lines.length > 0 && ` · ${lines.length}`}</div>
         <div className="space-y-1.5">
-          {lines.map((line) => (
-            <button key={line.key} type="button" className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-left" onClick={() => setSheet({ kind: "item", line, isNew: false, custom: false, needsCloth: false })}>
-              <span className="min-w-0">
-                <span className="block truncate font-semibold">{line.description}</span>
-                <span className="block truncate text-sm text-muted tabular-nums">
-                  {fmtQty(qtyOf(line))} {line.unit} × {rs(toMinor(line.rate), shop.currency)}{line.note && ` · ${line.note}`}
-                </span>
-              </span>
-              <span className="shrink-0 font-semibold tabular-nums">{rs(amountOf(line), shop.currency)}</span>
-            </button>
-          ))}
+          {lines.map((line) => {
+            const photo = items.find((item) => item.photo_v > 0 && item.name === line.description);
+            return (
+              <div key={line.key} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white py-2 pr-4 pl-2">
+                {photo ? <PhotoThumb id={photo.id} v={photo.photo_v} name={photo.name} className="w-20" /> : <span className="w-2 shrink-0" />}
+                <button type="button" className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left" onClick={() => setSheet({ kind: "item", line, isNew: false, custom: false, needsCloth: false })}>
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{line.description}</span>
+                    <span className="block truncate text-sm text-muted tabular-nums">
+                      {fmtQty(qtyOf(line))} {line.unit} × {rs(toMinor(line.rate), shop.currency)}{line.note && ` · ${line.note}`}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-semibold tabular-nums">{rs(amountOf(line), shop.currency)}</span>
+                </button>
+              </div>
+            );
+          })}
           <button type="button" className="flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-[#aeaeb2] font-semibold" onClick={() => openPick()}>
             <span className="text-brand">+</span> Add item
           </button>
@@ -459,8 +466,9 @@ function Editor({ customers, items, shop, usual = 0, tips = false, initial }: Ed
           )}
           <div className="mt-2 max-h-[50dvh] space-y-1.5 overflow-y-auto">
             {shownItems.map((item) => (
-              <button key={item.id} type="button" className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 text-left" onClick={() => openNew(item, item.category === "cloth" ? sheet.clothFor : undefined)}>
-                <span className="min-w-0">
+              <button key={item.id} type="button" className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl bg-white px-4 py-2.5 text-left" onClick={() => openNew(item, item.category === "cloth" ? sheet.clothFor : undefined)}>
+                {item.photo_v > 0 && <Photo id={item.id} v={item.photo_v} alt="" className="w-14 shrink-0" />}
+                <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{item.name}</span>
                   {(item.note || Boolean(item.needs_cloth)) && <span className="block truncate text-xs text-muted">{item.note || "+ cloth"}</span>}
                 </span>

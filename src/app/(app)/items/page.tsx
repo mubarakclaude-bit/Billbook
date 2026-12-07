@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/forms";
+import { Photo, PhotoBlank, PhotoField } from "@/components/photo";
 import { removeItemAction, saveItemAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
+import { SearchBox } from "@/components/search-box";
+import { hay, matchSql } from "@/lib/search";
 import { all } from "@/lib/db";
 import type { Category } from "@/lib/estimates";
 import { rs, toMajor } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 
-type Item = { id: number; name: string; note: string; unit: string; rate: number; cost: number; needs_cloth: number };
+type Item = { id: number; name: string; note: string; unit: string; rate: number; cost: number; needs_cloth: number; photo_v: number };
 
 const UNITS = ["Rft", "Sq.ft", "Mtr", "Nos.", "Ft"];
 const TABS: { key: Category; label: string; hint: string; add: string }[] = [
@@ -46,50 +49,65 @@ function Fields({ category, item, currency }: { category: Category; item?: Item;
   );
 }
 
-export default async function ItemsPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+export default async function ItemsPage({ searchParams }: { searchParams: Promise<{ show?: string; q?: string }> }) {
   await requireUser();
   const s = await getSettings();
-  const show = (await searchParams).show;
+  const { show, q = "" } = await searchParams;
+  const m = matchSql(hay("name", "note", "category", "unit"), q, 2);
   const tab = TABS.find((t) => t.key === show) ?? TABS[0];
-  const items = await all<Item>(
-    "SELECT id, name, note, unit, rate, cost, needs_cloth FROM items WHERE active = 1 AND category = ? ORDER BY position, id",
-    tab.key,
+  // Searching looks through every category at once; with nothing typed the list shows the chosen category
+  const searching = q.trim() !== "";
+  const items = await all<Item & { category: Category }>(
+    `SELECT id, name, note, unit, rate, cost, needs_cloth, photo_v, category FROM items
+     WHERE active = 1 AND (?1 = '' OR category = ?1) AND ${m.sql} ORDER BY category = 'curtain' DESC, category = 'cloth' DESC, position, id LIMIT 200`,
+    searching ? "" : tab.key,
+    ...m.params,
   );
   const money = (minor: number) => rs(minor, s.currency);
 
   return (
     <div className="space-y-6">
       <h1 className="h1">Products</h1>
-      <div className="flex rounded-full bg-soft p-1">
-        {TABS.map((t) => (
-          <Link key={t.key} href={`/items?show=${t.key}`} className={`flex min-h-10 flex-1 items-center justify-center rounded-full text-sm font-semibold ${tab.key === t.key ? "bg-white text-ink" : "text-muted"}`}>
-            {t.label}
-          </Link>
-        ))}
+      <div className="space-y-3">
+        <SearchBox placeholder="Search products, cloths and more" />
+        {!searching && (
+          <div className="flex rounded-full bg-soft p-1">
+            {TABS.map((t) => (
+              <Link key={t.key} href={`/items?show=${t.key}`} className={`flex min-h-10 flex-1 items-center justify-center rounded-full text-sm font-semibold ${tab.key === t.key ? "bg-white text-ink" : "text-muted"}`}>
+                {t.label}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
-      <p className="text-sm text-muted">
-        {tab.hint}
-        {tab.key === "cloth" && <> Selling price is the purchase price plus {money(s.cloth_margin)}; change that amount in Settings.</>}
-      </p>
+      {!searching && (
+        <>
+          <p className="text-sm text-muted">
+            {tab.hint}
+            {tab.key === "cloth" && <> Selling price is the purchase price plus {money(s.cloth_margin)}; change that amount in Settings.</>}
+          </p>
+          <details className="card">
+            <summary className="cursor-pointer font-semibold text-brand">+ {tab.add}</summary>
+            <ActionForm action={saveItemAction} className="mt-4 grid grid-cols-2 gap-3">
+              <Fields category={tab.key} currency={s.currency} />
+              <p className="col-span-2 text-xs text-muted">You can add a photo once it is saved: open it in the list below.</p>
+              <div className="col-span-2"><Submit>{tab.add}</Submit></div>
+            </ActionForm>
+          </details>
+        </>
+      )}
       <datalist id="units">{UNITS.map((unit) => <option key={unit} value={unit} />)}</datalist>
 
-      <details className="card">
-        <summary className="cursor-pointer font-semibold text-brand">+ {tab.add}</summary>
-        <ActionForm action={saveItemAction} className="mt-4 grid grid-cols-2 gap-3">
-          <Fields category={tab.key} currency={s.currency} />
-          <div className="col-span-2"><Submit>{tab.add}</Submit></div>
-        </ActionForm>
-      </details>
-
       <div>
-        {items.length === 0 && <p className="py-8 text-center text-muted">Nothing here yet.</p>}
+        {items.length === 0 && <p className="py-8 text-center text-muted">{searching ? "No product matches." : "Nothing here yet."}</p>}
         {items.map((item) => (
           <details key={item.id} className="border-b border-line">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5">
-              <div className="min-w-0">
+            <summary className="flex cursor-pointer list-none items-center gap-3 py-3">
+              {item.photo_v > 0 ? <Photo id={item.id} v={item.photo_v} alt="" className="w-14 shrink-0" /> : <PhotoBlank className="w-14 shrink-0" />}
+              <div className="min-w-0 flex-1">
                 <div className="truncate font-semibold">{item.name}</div>
                 <div className="text-sm text-muted">
-                  {tab.key === "cloth" ? `You pay ${money(item.cost)}` : tab.key === "curtain" ? (item.needs_cloth ? "+ cloth" : "Cloth not needed") : item.note}
+                  {searching && <span className="font-medium">{TABS.find((t) => t.key === item.category)?.label.replace(/s$/, "")} · </span>}{item.category === "cloth" ? `You pay ${money(item.cost)}` : item.category === "curtain" ? (item.needs_cloth ? "+ cloth" : "Cloth not needed") : item.note}
                 </div>
               </div>
               <div className="shrink-0 text-right">
@@ -100,7 +118,8 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
             <div className="pb-5">
               <ActionForm action={saveItemAction} className="grid grid-cols-2 gap-3">
                 <input type="hidden" name="id" value={item.id} />
-                <Fields category={tab.key} item={item} currency={s.currency} />
+                <PhotoField id={item.id} v={item.photo_v} name={item.name} />
+                <Fields category={item.category} item={item} currency={s.currency} />
                 <div className="col-span-2"><Submit>Save</Submit></div>
               </ActionForm>
               <form action={removeItemAction} className="mt-3">

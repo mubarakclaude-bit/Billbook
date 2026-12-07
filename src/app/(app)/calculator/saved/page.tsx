@@ -1,3 +1,5 @@
+import { SearchBox } from "@/components/search-box";
+import { hay, matchSql, plainPhone } from "@/lib/search";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { SortSelect } from "@/components/sort-select";
@@ -32,15 +34,16 @@ export default async function SavedCalculationsPage({ searchParams }: { searchPa
   const { q = "", kind = "", show = "", sort = "changed" } = await searchParams;
   const order = SORTS.find(([value]) => value === sort) ?? SORTS[0];
   const status = show === "open" ? "AND e.id IS NULL" : show === "done" ? "AND e.id IS NOT NULL" : "";
+  const m = matchSql(hay("c.name", "c.place", "c.phone", plainPhone("c.phone"), "c.note", "c.kinds", "c.saved_by"), q, 2);
   const [rows, kinds] = await Promise.all([
     all<Saved>(
       `SELECT c.id, c.name, c.place, c.phone, c.note, c.total, c.kinds, c.windows, c.updated_at, c.saved_by, e.id AS estimate_id, e.seq AS estimate_seq
        FROM calculations c LEFT JOIN estimates e ON e.id = c.estimate_id
-       WHERE (?1 = '' OR c.name LIKE '%' || ?1 || '%' OR c.place LIKE '%' || ?1 || '%' OR c.phone LIKE '%' || ?1 || '%' OR c.note LIKE '%' || ?1 || '%')
-         AND (?2 = '' OR instr('|' || c.kinds || '|', '|' || ?2 || '|') > 0) ${status}${mine}
+       WHERE ${m.sql}
+         AND (?1 = '' OR instr('|' || c.kinds || '|', '|' || ?1 || '|') > 0) ${status}${mine}
        ORDER BY ${order[2]} LIMIT 200`,
-      q.trim(),
       kind,
+      ...m.params,
     ),
     // Every curtain type used in a saved calculation, for the chips
     all<{ kinds: string }>(`SELECT DISTINCT kinds FROM calculations c WHERE kinds <> ''${mine}`),
@@ -57,12 +60,7 @@ export default async function SavedCalculationsPage({ searchParams }: { searchPa
       </header>
 
       <div className="space-y-3">
-        <form>
-          {kind && <input type="hidden" name="kind" value={kind} />}
-          {show && <input type="hidden" name="show" value={show} />}
-          {sort && <input type="hidden" name="sort" value={sort} />}
-          <input className="input rounded-full" name="q" defaultValue={q} type="search" placeholder="Search name, place, phone or note" />
-        </form>
+        <SearchBox placeholder="Search name, place, phone, note or curtain type" />
         {owner && <div className="scroll-row">
           <div className="flex w-fit shrink-0 rounded-full bg-soft p-1" role="group" aria-label="Estimate made or not">
             {SHOW.map(([value, label]) => (

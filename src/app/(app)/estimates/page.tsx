@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { PeriodBar } from "@/components/period-bar";
+import { SearchBox } from "@/components/search-box";
+import { hay, matchSql, plainPhone } from "@/lib/search";
 import { EstimateRow } from "@/components/rows";
 import { requireUser } from "@/lib/auth";
 import { today } from "@/lib/dates";
@@ -39,6 +41,7 @@ export default async function JobsPage({
     ? { value: "billable", label: "", where: "AND e.status <> 'cancelled' AND e.total > billed", count: "" }
     : (STAGES.find((item) => item.value === show) ?? STAGES[0]);
 
+  const m = matchSql(hay("c.name", "c.place", "c.phone", plainPhone("c.phone"), "CAST(e.seq AS TEXT)", "e.notes", "CAST(e.total / 100 AS TEXT)"), q, 6);
   const countsQuery = first<Record<string, number>>(
     `SELECT ${STAGES.map((item, i) => `COALESCE(${item.count}, 0) AS c${i}`).join(", ")} FROM estimates e
      WHERE (?1 = '' OR e.est_date >= ?1) AND (?2 = '' OR e.est_date <= ?2)`,
@@ -47,15 +50,15 @@ export default async function JobsPage({
   );
   const rowsQuery = all<Row>(
     `${ESTIMATE_ROW_SQL}
-     WHERE (?1 = '' OR c.name LIKE '%' || ?1 || '%' OR c.place LIKE '%' || ?1 || '%' OR c.phone LIKE '%' || ?1 || '%'
-            OR e.seq = CAST(?1 AS INTEGER)) ${stage.where}
+     WHERE ${m.sql} ${stage.where}
        AND (?4 = '' OR e.est_date >= ?4) AND (?5 = '' OR e.est_date <= ?5)
      ORDER BY e.est_date DESC, e.seq DESC LIMIT ?2 OFFSET ?3`,
-    q.trim(),
+    "",
     PAGE + 1,
     (pageNo - 1) * PAGE,
     range.from,
     range.to,
+    ...m.params,
   );
   const [counts, rows] = await Promise.all([countsQuery, rowsQuery]);
   const link = (params: Record<string, string>) => `/estimates?${new URLSearchParams({ q, show, ...period, ...params })}`;
@@ -65,11 +68,7 @@ export default async function JobsPage({
       {/* The tab bar already says where he is, so the title is for screen readers only */}
       <h1 className="sr-only">Estimates</h1>
       <div className="space-y-3">
-      <form>
-        {show && <input type="hidden" name="show" value={show} />}
-        {Object.entries(period).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-        <input className="input rounded-full" name="q" defaultValue={q} type="search" placeholder="Search name, place or number" />
-      </form>
+      <SearchBox placeholder="Search name, place, phone, number or amount" />
       <PeriodBar range={range} path="/estimates" today={now} keep={{ q, show }} />
       {billable && <p className="font-medium">Which estimate did you receive money for?</p>}
       <div className="scroll-row">

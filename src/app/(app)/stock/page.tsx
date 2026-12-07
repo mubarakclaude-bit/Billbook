@@ -1,3 +1,5 @@
+import { SearchBox } from "@/components/search-box";
+import { matches } from "@/lib/search";
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/forms";
 import { setStockAction } from "@/lib/actions";
@@ -6,6 +8,9 @@ import { all } from "@/lib/db";
 import { fmtQty, rs } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 import { stockList } from "@/lib/stock";
+
+/** Counts as "running low" at or below this many units left */
+const LOW_AT = 5;
 
 export default async function StockPage({ searchParams }: { searchParams: Promise<{ q?: string; show?: string }> }) {
   await requireUser();
@@ -18,8 +23,10 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
   const money = (minor: number) => rs(minor, s.currency);
   const value = items.reduce((sum, item) => sum + Math.max(item.on_hand, 0) * item.last_price, 0);
   const out = items.filter((item) => item.on_hand <= 0);
-  const wanted = q.trim().toLowerCase();
-  const shown = items.filter((item) => (!wanted || item.name.toLowerCase().includes(wanted)) && (show !== "out" || item.on_hand <= 0));
+  const low = items.filter((item) => item.on_hand > 0 && item.on_hand <= LOW_AT).length;
+  const shown = items.filter((item) => matches(`${item.name} ${item.unit}`, q) && (show === "out" ? item.on_hand <= 0 : show === "low" ? item.on_hand > 0 && item.on_hand <= LOW_AT : true));
+  const FILTERS = [["", "All", items.length], ["out", "Finished", out.length], ["low", "Running low", low]] as const;
+  const link = (value: string) => `/stock?${new URLSearchParams(Object.entries({ q, show: value }).filter(([, v]) => v))}`;
 
   return (
     <div className="space-y-6">
@@ -46,10 +53,17 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         </Link>
       </section>
 
-      <form>
-        {show && <input type="hidden" name="show" value={show} />}
-        <input className="input rounded-full" name="q" defaultValue={q} type="search" placeholder="Search stock" />
-      </form>
+      <div className="space-y-3">
+        <SearchBox placeholder="Search stock" />
+        <div className="scroll-row">
+          {FILTERS.map(([value, label, n]) => (
+            <Link key={value} href={link(value)} className={`chip shrink-0 ${show === value ? "border-ink bg-ink text-white" : ""}`}>
+              {label}
+              <span className={`tabular-nums ${show === value ? "text-white/60" : "text-muted"}`}>{n}</span>
+            </Link>
+          ))}
+        </div>
+      </div>
 
       <div>
         {items.length === 0 && (

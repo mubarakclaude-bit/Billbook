@@ -16,10 +16,11 @@ export type Estimate = {
   notes: string;
 };
 
-export type EstimateLine = { description: string; note: string; qty: number; unit: string; rate: number; amount: number };
+/** `photo_id` and `photo_v` are the product photo shown beside the line (found by the product's name), or null. */
+export type EstimateLine = { description: string; note: string; qty: number; unit: string; rate: number; amount: number; photo_id: number | null; photo_v: number | null };
 export type Customer = { id: number; name: string; place: string; phone: string };
 export type Category = "curtain" | "cloth" | "other";
-export type Item = { id: number; name: string; note: string; unit: string; rate: number; category: Category; needs_cloth: number };
+export type Item = { id: number; name: string; note: string; unit: string; rate: number; category: Category; needs_cloth: number; photo_v: number };
 
 /** An estimate as shown in lists: with its customer and the money billed so far. */
 export type EstimateRow = {
@@ -43,7 +44,10 @@ export function getEstimate(id: number) {
 
 export function getLines(estimateId: number) {
   return all<EstimateLine>(
-    "SELECT description, note, qty, unit, rate, amount FROM estimate_lines WHERE estimate_id = ? ORDER BY position",
+    `SELECT l.description, l.note, l.qty, l.unit, l.rate, l.amount, i.id AS photo_id, i.photo_v AS photo_v
+     FROM estimate_lines l
+     LEFT JOIN items i ON i.id = (SELECT MIN(id) FROM items WHERE name = l.description AND active = 1 AND photo_v > 0)
+     WHERE l.estimate_id = ? ORDER BY l.position`,
     estimateId,
   );
 }
@@ -65,7 +69,7 @@ export async function editorLists() {
   const tips = await tipsOn();
   const [customers, items, usual] = await Promise.all([
     all<Customer>("SELECT id, name, place, phone FROM customers ORDER BY id DESC LIMIT 3000"),
-    all<Item>("SELECT id, name, note, unit, rate, category, needs_cloth FROM items WHERE active = 1 ORDER BY position, id"),
+    all<Item>("SELECT id, name, note, unit, rate, category, needs_cloth, photo_v FROM items WHERE active = 1 ORDER BY position, id"),
     tips ? usualEstimate(db()) : null,
   ]);
   return { customers, items, tips, usual: usual?.v ?? 0 };
