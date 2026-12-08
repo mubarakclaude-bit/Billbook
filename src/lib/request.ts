@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { db, isDemo } from "./db";
 import type { Settings } from "./settings";
 
@@ -20,8 +21,8 @@ export async function sha256(text: string): Promise<string> {
 export const loadRequest = cache(async (): Promise<{ user: SessionUser | null; settings: Settings | null }> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value; // read first: marks the page as per-visitor, never prebuilt
   const d = db();
-  if (isDemo()) {
-    // Demo: nobody logs in; the visitor is always the shop owner
+  if (isDemo() || (getCloudflareContext().env as { NO_LOGIN?: string }).NO_LOGIN) {
+    // Demo or NO_LOGIN: nobody logs in; the visitor is always the shop owner (user 1)
     const settings = await d.prepare("SELECT * FROM settings WHERE id = 1").first<Settings>();
     return { user: { id: 1, email: "demo@curtaindesk.app", role: "owner", name: "Demo", link_code: null }, settings };
   }
