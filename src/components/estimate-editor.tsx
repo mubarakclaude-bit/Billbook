@@ -1,6 +1,6 @@
 "use client";
 
-import { Photo, PhotoField, PhotoThumb } from "@/components/photo";
+import { LinePhotoControl, Photo, PhotoThumb, photoUrl } from "@/components/photo";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -11,7 +11,8 @@ import type { Category, Customer, Item } from "@/lib/estimates";
 import { fmtQty, parseMoney, rs, toMajor, toMinor } from "@/lib/money";
 import { oddPrice, RULES } from "@/lib/tips";
 
-type Line = { key: number; description: string; note: string; qty: string; unit: string; rate: string };
+/** `photo`: undefined = the product's own photo, "none" = no photo, otherwise the id of a photo added on this estimate (kept 3 weeks) */
+type Line = { key: number; description: string; note: string; qty: string; unit: string; rate: string; photo?: string };
 type Who = { id: number | null; name: string; place: string; phone: string };
 type Draft = { customer: Who; date: string; lines: Line[]; discount: string; notes: string };
 
@@ -28,7 +29,7 @@ export type EditorProps = {
     id?: number;
     customer: Who;
     date: string;
-    lines: { description: string; note: string; qty: number; unit: string; rate: number }[];
+    lines: { description: string; note: string; qty: number; unit: string; rate: number; photo_ref?: string }[];
     discount: number;
     taxRate: number;
     notes: string;
@@ -65,8 +66,8 @@ function ItemSheet({
   custom,
   currency,
   usual,
-  product,
-  onPhoto,
+  photos,
+  catalogSrc,
   onSave,
   onRemove,
   onClose,
@@ -78,9 +79,10 @@ function ItemSheet({
   currency: string;
   /** The price on the product list for this item, when warnings are on */
   usual?: number;
-  /** The product this line was picked from, so its photo can be changed right here */
-  product?: Item;
-  onPhoto: (id: number, v: number) => void;
+  /** False when the photo feature is switched off in More */
+  photos: boolean;
+  /** The product's own photo for a name, shown until a photo is added to this estimate */
+  catalogSrc: (name: string) => string | null;
   onSave: (line: Line) => void;
   onRemove: () => void;
   onClose: () => void;
@@ -163,9 +165,12 @@ function ItemSheet({
           )}
         </div>
 
-        {product && !details && (
+        {photos && !details && (
           <div className="mt-3">
-            <PhotoField id={product.id} v={product.photo_v} name={product.name} className="" onChange={(v) => onPhoto(product.id, v)} />
+            <LinePhotoControl
+              src={draft.photo === "none" ? null : draft.photo ? `/api/photo/line/${draft.photo}` : catalogSrc(draft.description)}
+              onChange={(photo) => setDraft({ ...draft, photo })}
+            />
           </div>
         )}
 
@@ -195,10 +200,12 @@ function ItemSheet({
   );
 }
 
-function Editor({ customers, items: listed, photos = true, shop, usual = 0, tips = false, initial }: EditorProps) {
-  // A photo added or changed here shows at once; the list from the server catches up on the next load
-  const [photoNow, setPhotoNow] = useState<Record<number, number>>({});
-  const items = listed.map((item) => (item.id in photoNow ? { ...item, photo_v: photoNow[item.id] } : item));
+function Editor({ customers, items, photos = true, shop, usual = 0, tips = false, initial }: EditorProps) {
+  /** The product's own photo, found by name; null when the product has none or the feature is off */
+  const catalogSrc = (name: string) => {
+    const item = photos ? items.find((i) => i.photo_v > 0 && i.name === name) : undefined;
+    return item ? photoUrl(item.id, item.photo_v) : null;
+  };
   // Only a brand-new, empty estimate picks up a draft; an edit, or lines sent by the calculator, start as given
   const [draft] = useState(() => (initial.id || initial.lines.length || initial.customer.name ? null : loadDraft()));
   const [restored, setRestored] = useState(Boolean(draft));
@@ -214,6 +221,7 @@ function Editor({ customers, items: listed, photos = true, shop, usual = 0, tips
           qty: fmtQty(line.qty),
           unit: line.unit,
           rate: toMajor(line.rate),
+          photo: line.photo_ref,
         })),
   );
   const [discount, setDiscount] = useState(draft?.discount || (initial.discount ? toMajor(initial.discount) : ""));
@@ -304,7 +312,7 @@ function Editor({ customers, items: listed, photos = true, shop, usual = 0, tips
       id: initial.id,
       customer,
       date,
-      lines: lines.map((line) => ({ description: line.description, note: line.note, qty: qtyOf(line), unit: line.unit, rate: line.rate })),
+      lines: lines.map((line) => ({ description: line.description, note: line.note, qty: qtyOf(line), unit: line.unit, rate: line.rate, photo: line.photo })),
       discount: showDiscount ? discount : "",
       taxRate: tax,
       notes: showNotes ? notes : "",
@@ -362,10 +370,10 @@ function Editor({ customers, items: listed, photos = true, shop, usual = 0, tips
         <div className="label">Items{lines.length > 0 && ` · ${lines.length}`}</div>
         <div className="space-y-1.5">
           {lines.map((line) => {
-            const photo = items.find((item) => item.photo_v > 0 && item.name === line.description);
+            const photoSrc = !photos || line.photo === "none" ? null : line.photo ? `/api/photo/line/${line.photo}` : catalogSrc(line.description);
             return (
               <div key={line.key} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white py-2 pr-4 pl-2">
-                {photo ? <PhotoThumb id={photo.id} v={photo.photo_v} name={photo.name} className="w-20" /> : <span className="w-2 shrink-0" />}
+                {photoSrc ? <PhotoThumb src={photoSrc} name={line.description} className="w-20" /> : <span className="w-2 shrink-0" />}
                 <button type="button" className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left" onClick={() => setSheet({ kind: "item", line, isNew: false, custom: false, needsCloth: false })}>
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{line.description}</span>
@@ -507,8 +515,8 @@ function Editor({ customers, items: listed, photos = true, shop, usual = 0, tips
           isNew={sheet.isNew}
           custom={sheet.custom}
           currency={shop.currency}
-          product={photos && !sheet.custom ? items.find((item) => item.name === sheet.line.description) : undefined}
-          onPhoto={(id, v) => setPhotoNow((now) => ({ ...now, [id]: v }))}
+          photos={photos}
+          catalogSrc={catalogSrc}
           usual={tips ? items.find((item) => item.name.toLowerCase() === sheet.line.description.trim().toLowerCase())?.rate : undefined}
           onClose={() => setSheet(null)}
           onRemove={() => {

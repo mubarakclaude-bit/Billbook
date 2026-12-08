@@ -5,11 +5,12 @@ import { PrintButton } from "@/components/forms";
 import { ShareSheet } from "@/components/share-pdf";
 import { requireUser } from "@/lib/auth";
 import { getCustomerOf, getEstimate, getLines } from "@/lib/estimates";
+import { qtyOn } from "@/lib/features";
 import { getSettings } from "@/lib/settings";
 
 export default async function EstimateDocPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUser();
-  const s = await getSettings();
+  const [s, showQty] = await Promise.all([getSettings(), qtyOn()]);
   const id = Number((await params).id);
   const [estimate, customer, lines] = await Promise.all([getEstimate(id), getCustomerOf(id), getLines(id)]);
   if (!estimate) notFound();
@@ -24,7 +25,7 @@ export default async function EstimateDocPage({ params }: { params: Promise<{ id
           <PrintButton />
         </div>
       </div>
-      <EstimateSheet s={s} estimate={estimate} customer={customer} lines={lines} />
+      <EstimateSheet s={s} estimate={estimate} customer={customer} lines={lines} showQty={showQty} />
     </div>
   );
 }

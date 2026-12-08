@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { logoutAction, setPhotosAction } from "@/lib/actions";
+import { logoutAction, setPhotosAction, setQtyAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { runAlerts } from "@/lib/alerts";
+import { qtyOn } from "@/lib/features";
 import { photosOn } from "@/lib/photos";
 import { PushToggle } from "@/components/notifications";
 
@@ -15,9 +16,27 @@ const links = [
   ["/settings", "Settings", "Shop details, numbering, login"],
 ] as const;
 
+/** A switch kept per device; the form flips it and the page comes back showing the new state. */
+function Switch({ action, on, title, onText, offText }: { action: (form: FormData) => Promise<void>; on: boolean; title: string; onText: string; offText: string }) {
+  return (
+    <form action={action}>
+      <input type="hidden" name="on" value={on ? "" : "1"} />
+      <button className="card flex w-full cursor-pointer items-center justify-between gap-3 text-left" role="switch" aria-checked={on}>
+        <span>
+          <span className="block font-semibold">{title}</span>
+          <span className="block text-sm text-muted">{on ? onText : offText}</span>
+        </span>
+        <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${on ? "bg-brand" : "bg-[#c7c7cc]"}`} aria-hidden>
+          <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? "left-7" : "left-1"}`} />
+        </span>
+      </button>
+    </form>
+  );
+}
+
 export default async function MorePage() {
   const user = await requireUser();
-  const photos = await photosOn();
+  const [photos, qty] = await Promise.all([photosOn(), qtyOn()]);
   const env = getCloudflareContext().env as unknown as Parameters<typeof runAlerts>[0];
   const { messages } = await runAlerts(env, { inbox: true });
   return (
@@ -51,18 +70,8 @@ export default async function MorePage() {
       </section>
       <section className="space-y-2">
         <h2 className="h2">Features</h2>
-        <form action={setPhotosAction}>
-          <input type="hidden" name="on" value={photos ? "" : "1"} />
-          <button className="card flex w-full cursor-pointer items-center justify-between gap-3 text-left" role="switch" aria-checked={photos}>
-            <span>
-              <span className="block font-semibold">Product photos</span>
-              <span className="block text-sm text-muted">{photos ? "On: add photos to products and see them in estimates" : "Off: photos are hidden everywhere"}</span>
-            </span>
-            <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${photos ? "bg-brand" : "bg-[#c7c7cc]"}`} aria-hidden>
-              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${photos ? "left-7" : "left-1"}`} />
-            </span>
-          </button>
-        </form>
+        <Switch action={setPhotosAction} on={photos} title="Product photos" onText="On: add photos to estimate items and products" offText="Off: photos are hidden everywhere" />
+        <Switch action={setQtyAction} on={qty} title="Quantity on estimates" onText="On: each item shows its quantity and price, for example 56.5 Rft × ₹740" offText="Off: estimates show only the item and its amount" />
       </section>
       <form action={logoutAction}>
         <button className="btn btn-quiet w-full">Log out</button>

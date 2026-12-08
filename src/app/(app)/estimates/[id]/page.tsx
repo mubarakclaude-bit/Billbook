@@ -1,4 +1,5 @@
 import { PhotoThumb } from "@/components/photo";
+import { qtyOn } from "@/lib/features";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
@@ -23,7 +24,7 @@ const STEPS = ["Estimate", "Agreed", "Paid"];
 
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUser();
-  const s = await getSettings();
+  const [s, showQty] = await Promise.all([getSettings(), qtyOn()]);
   const id = Number((await params).id);
   const [estimate, customer, lines, bills, used, spent, stock] = await Promise.all([
     getEstimate(id),
@@ -218,12 +219,12 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       <section className="card">
         <h2 className="h2 mb-2">What is in it</h2>
         {lines.map((line, i) => (
-          <div key={i} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
-            {line.photo_id && line.photo_v ? <PhotoThumb id={line.photo_id} v={line.photo_v} name={line.description} className="w-20" /> : null}
+          <div key={i} className="flex items-start gap-3 border-b border-line py-3 last:border-0">
             <div className="min-w-0 flex-1">
               <div className="font-medium">{line.description}</div>
+              {line.photo_src && <PhotoThumb src={line.photo_src} name={line.description} className="my-2 w-36" />}
               <div className="text-sm text-muted tabular-nums">
-                {fmtQty(line.qty)} {line.unit} × {money(line.rate)}{line.note && ` · ${line.note}`}
+                {showQty ? `${fmtQty(line.qty)} ${line.unit} × ${money(line.rate)}${line.note ? ` · ${line.note}` : ""}` : line.note}
               </div>
             </div>
             <div className="shrink-0 font-semibold tabular-nums">{money(line.amount)}</div>

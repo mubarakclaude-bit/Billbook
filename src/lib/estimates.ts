@@ -1,4 +1,5 @@
-import { photosOn } from "./photos";
+import { photoUrl } from "./photo-url";
+import { liveLinePhotos, photosOn } from "./photos";
 import { all, db, first } from "./db";
 import { tipsOn, usualEstimate } from "./insights";
 
@@ -17,8 +18,12 @@ export type Estimate = {
   notes: string;
 };
 
-/** `photo_id` and `photo_v` are the product photo shown beside the line (found by the product's name), or null. */
-export type EstimateLine = { description: string; note: string; qty: number; unit: string; rate: number; amount: number; photo_id: number | null; photo_v: number | null };
+/**
+ * `photo_src` is the picture to show with the line, or null: the one added on this estimate while it lasts (about 3 weeks),
+ * else the product's own photo (found by name), unless it was removed. `photo_ref` is what the editor keeps and saves:
+ * undefined = the product's photo, "none" = removed, or the id of a photo added on this estimate.
+ */
+export type EstimateLine = { description: string; note: string; qty: number; unit: string; rate: number; amount: number; photo_src: string | null; photo_ref?: string };
 export type Customer = { id: number; name: string; place: string; phone: string };
 export type Category = "curtain" | "cloth" | "other";
 export type Item = { id: number; name: string; note: string; unit: string; rate: number; category: Category; needs_cloth: number; photo_v: number };
@@ -43,14 +48,22 @@ export function getEstimate(id: number) {
   return first<Estimate>("SELECT * FROM estimates WHERE id = ?", id);
 }
 
-export async function getLines(estimateId: number) {
-  const [on, lines] = await Promise.all([photosOn(), getLinesWithPhotos(estimateId)]);
-  return on ? lines : lines.map((line) => ({ ...line, photo_id: null, photo_v: null }));
+export async function getLines(estimateId: number): Promise<EstimateLine[]> {
+  const [on, rows] = await Promise.all([photosOn(), getLineRows(estimateId)]);
+  const live = on ? await liveLinePhotos(rows.map((row) => row.photo ?? "")) : new Set<string>();
+  return rows.map(({ photo, photo_id, photo_v, ...line }) => {
+    // A photo added on this estimate that has been removed since (after 3 weeks) leaves no picture, not the product's
+    const ref = photo === null ? undefined : photo === "none" || !live.has(photo) ? "none" : photo;
+    const src = !on || ref === "none" ? null : ref ? `/api/photo/line/${ref}` : photo_id && photo_v ? photoUrl(photo_id, photo_v) : null;
+    return { ...line, photo_src: src, photo_ref: ref };
+  });
 }
 
-function getLinesWithPhotos(estimateId: number) {
-  return all<EstimateLine>(
-    `SELECT l.description, l.note, l.qty, l.unit, l.rate, l.amount, i.id AS photo_id, i.photo_v AS photo_v
+type LineRow = Omit<EstimateLine, "photo_src" | "photo_ref"> & { photo: string | null; photo_id: number | null; photo_v: number | null };
+
+function getLineRows(estimateId: number) {
+  return all<LineRow>(
+    `SELECT l.description, l.note, l.qty, l.unit, l.rate, l.amount, l.photo, i.id AS photo_id, i.photo_v AS photo_v
      FROM estimate_lines l
      LEFT JOIN items i ON i.id = (SELECT MIN(id) FROM items WHERE name = l.description AND active = 1 AND photo_v > 0)
      WHERE l.estimate_id = ? ORDER BY l.position`,

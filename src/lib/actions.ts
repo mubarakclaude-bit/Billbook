@@ -29,7 +29,8 @@ import { parseMoney, rs, toMinor } from "./money";
 import { readRules } from "./curtain-calc";
 import { notifyOwner, sendToOwner, type PushMessage } from "./push";
 import type { NotifyKind } from "./notify-kinds";
-import { deletePhoto, looksLikeJpeg, MAX_PHOTO_BYTES, PHOTOS_COOKIE, writePhoto } from "./photos";
+import { QTY_COOKIE } from "./features";
+import { deletePhoto, isLinePhotoId, looksLikeJpeg, MAX_PHOTO_BYTES, PHOTOS_COOKIE, writeLinePhoto, writePhoto } from "./photos";
 import type { Settings } from "./settings";
 import { kindOn, NOTIFY_KINDS } from "./alerts";
 import { getSettings } from "./settings";
@@ -227,6 +228,14 @@ export async function setPhotosAction(form: FormData) {
   revalidatePath("/", "layout");
 }
 
+export async function setQtyAction(form: FormData) {
+  await requireUser();
+  const jar = await cookies();
+  if (form.get("on")) jar.delete(QTY_COOKIE);
+  else jar.set(QTY_COOKIE, "off", { path: "/", maxAge: 400 * 86_400, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+  revalidatePath("/", "layout");
+}
+
 export async function setTipsAction(form: FormData) {
   await requireUser();
   const jar = await cookies();
@@ -323,6 +332,19 @@ export async function savePhotoAction(form: FormData): Promise<{ ok?: true; erro
   return { ok: true, v: (await first<{ photo_v: number }>("SELECT photo_v FROM items WHERE id = ?", itemId))?.photo_v ?? 1 };
 }
 
+/** A photo added while making an estimate. It belongs to that one line and is removed after 3 weeks. */
+export async function saveLinePhotoAction(form: FormData): Promise<{ id?: string; error?: string }> {
+  await requireUser();
+  const file = form.get("photo");
+  if (!(file instanceof File)) return { error: "Choose a photo." };
+  if (file.size > MAX_PHOTO_BYTES) return { error: "That photo is too big. Try another one." };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!looksLikeJpeg(bytes)) return { error: "That is not a photo this app can use." };
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { id: await writeLinePhoto(btoa(text)) };
+}
+
 export async function removePhotoAction(itemId: number): Promise<{ ok?: true; error?: string }> {
   await requireUser();
   await deletePhoto(Number(itemId));
@@ -337,7 +359,7 @@ export type EstimatePayload = {
   id?: number;
   customer: { id: number | null; name: string; place: string; phone: string };
   date: string;
-  lines: { description: string; note: string; qty: number; unit: string; rate: string }[];
+  lines: { description: string; note: string; qty: number; unit: string; rate: string; /** undefined = the product's photo, "none" = no photo, or an id from saveLinePhotoAction */ photo?: string }[];
   discount: string;
   taxRate: number;
   notes: string;
@@ -368,6 +390,7 @@ export async function saveEstimateAction(payload: EstimatePayload): Promise<Form
         unit: clean(line.unit, 10),
         rate,
         amount: Math.round(qty * rate),
+        photo: line.photo === "none" ? "none" : isLinePhotoId(line.photo) ? line.photo : null,
       };
     })
     .filter((line) => line.description);
@@ -430,7 +453,7 @@ export async function saveEstimateAction(payload: EstimatePayload): Promise<Form
 
   const d = db();
   const lineValues = (line: (typeof lines)[number], position: number) =>
-    [position, line.description, line.note, line.qty, line.unit, line.rate, line.amount] as const;
+    [position, line.description, line.note, line.qty, line.unit, line.rate, line.amount, line.photo] as const;
 
   // Each batch is one transaction: the estimate and its lines are saved together or not at all.
   if (payload.id) {
@@ -452,7 +475,7 @@ export async function saveEstimateAction(payload: EstimatePayload): Promise<Form
       ...lines.map((line, i) =>
         d
           .prepare(
-            "INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount, photo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
           )
           .bind(payload.id!, ...lineValues(line, i)),
       ),
@@ -472,8 +495,8 @@ export async function saveEstimateAction(payload: EstimatePayload): Promise<Form
     ...lines.map((line, i) =>
       d
         .prepare(
-          `INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount)
-           VALUES ((SELECT id FROM estimates ORDER BY seq DESC LIMIT 1), ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO estimate_lines (estimate_id, position, description, note, qty, unit, rate, amount, photo)
+           VALUES ((SELECT id FROM estimates ORDER BY seq DESC LIMIT 1), ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(...lineValues(line, i)),
     ),
