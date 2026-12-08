@@ -14,9 +14,10 @@
 	},
 	// Demo mode keeps the phones signed up for notifications (and what was already told) here, so they survive restarts
 	"kv_namespaces": [{ "binding": "STATE", "id": "dd6b5c5dd24d4b02a7ec47a2c72adb13" }],
-	// DEMO_MODE: made-up data kept in memory, no database, no login. Remove it once a real database is connected.
+	// The shop's records. Free plan, on the cerclesindia account.
+	"d1_databases": [{ "binding": "DB", "database_name": "curtaindesk", "database_id": "5761de96-7794-4330-8fa3-a66d25c3838f", "migrations_dir": "migrations" }],
+	// Adding "DEMO_MODE": "1" here goes back to made-up data in memory with no login.
 	"vars": {
-		"DEMO_MODE": "1",
 		// The public half of the notification key pair; the private half is the secret VAPID_PRIVATE_KEY
 		"VAPID_PUBLIC_KEY": "BCLEEnDp6RmBXAa8k-WF9FZONbx80Lh6jPImd3WJFYhkmkEidIBf9S5Ws_g0ahFEZB04_g5Vpl_e-CwG1GR9NOU"
 	},
